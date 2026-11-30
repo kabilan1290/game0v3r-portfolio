@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="hackie — a self-updating context and harness layer for bug bounty hunting. Findings are mortal, patterns are immortal.">
+<meta property="og:title" content="hackie">
+<meta property="og:description" content="A self-updating context and harness layer for bug bounty hunting.">
+<meta property="og:image" content="https://www.game0v3r.in/hackie/nyx-pounce.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>hackie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  /* ============================================================
+     hackie — a reference manual laid out like a printed book.
+     White paper, one violet ink. Fraunces sets the reading voice
+     and the wordmark; Space Mono handles every mechanical label.
+     The figures are exploded isometric blueprint drawings — every
+     coloured mark on the page is a shade of the one violet.
+     Committed single light theme.
+     ============================================================ */
+  :root {
+    color-scheme: light;
+
+    --paper:    #ffffff;   /* the one page canvas */
+    --panel:    #f7f5fe;   /* faint violet figure / card ground */
+    --ink:      #1b1430;   /* violet-black reading prose */
+    --ash:      #8b83a6;   /* the quiet violet-gray metadata layer */
+    --hairline: #e9e4f6;   /* the only container edges + rules */
+
+    --violet:      #6d3bf5;  /* the wordmark, callout labels, active toggles */
+    --violet-deep: #4a21c0;  /* working stroke ink of every drawing */
+    --peri:        #9a7cf0;  /* mid-tone shading, the shadow side of the violet */
+    --tint:        #c7b6fb;  /* secondary part shading / hatched cut faces */
+    --wash:        #ede7fe;  /* palest lit plane inside illustrations */
+    --mist:        #f3effd;  /* body fill of drawn objects, a half-step off paper */
+
+    --serif: 'Fraunces', 'Hoefler Text', Georgia, serif;
+    --mono:  'Space Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .page {
+    max-width: 1536px;
+    margin: 0 auto;
+    padding-left:  max(72px, env(safe-area-inset-left, 0px));
+    padding-right: max(72px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+  }
+  @media (max-width: 820px) {
+    .page { padding-left: max(20px, env(safe-area-inset-left, 0px));
+            padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  }
+
+  .mono { font-family: var(--mono); }
+  .fig-num {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    color: var(--ash); line-height: 1.4; letter-spacing: 0.04em;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 32px; flex-wrap: wrap;
+    min-height: 128px; padding-top: 56px;
+  }
+  .wordmark {
+    font-family: var(--serif); font-weight: 600; font-optical-sizing: auto;
+    font-size: clamp(56px, 9vw, 112px); line-height: 0.84;
+    color: var(--violet); letter-spacing: -0.035em;
+  }
+  .wordmark .caret { color: var(--ink); font-weight: 400; }
+  .credit { text-align: right; max-width: 25rem; padding-top: 10px; }
+  .credit .lede { font-size: 18px; line-height: 1.5; color: var(--ink); font-weight: 400; }
+  .credit .by   { font-family: var(--mono); font-size: 12px; text-transform: uppercase;
+                  color: var(--ash); margin-top: 14px; line-height: 1.5; }
+  @media (max-width: 640px){ .credit{ text-align: left; } }
+
+  /* ---------- glyph divider ---------- */
+  .glyph-divider {
+    display: flex; align-items: center; gap: 16px;
+    color: var(--ash); font-family: var(--mono); font-size: 12px;
+    text-transform: uppercase; overflow: hidden; white-space: nowrap; letter-spacing: 0.12em;
+  }
+  .glyph-divider::before, .glyph-divider::after {
+    content: "– – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – – –";
+    color: var(--tint); flex: 1 1 auto; overflow: hidden; letter-spacing: 1px; font-size: 12px;
+  }
+
+  /* ---------- block rhythm ---------- */
+  .block { margin-top: clamp(104px, 17vw, 224px); }
+  .block-tight { margin-top: clamp(56px, 9vw, 104px); }
+
+  /* ---------- opening spread ---------- */
+  .spread {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 80px; align-items: start;
+  }
+  @media (max-width: 1080px){ .spread{ grid-template-columns: 1fr; gap: 48px; } }
+
+  .prose p { margin: 0 0 30px; text-align: justify; hyphens: auto; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose .drop::first-letter {
+    float: left; font-size: 3.6em; line-height: 0.72; padding: 9px 13px 0 0;
+    color: var(--violet); font-weight: 600; font-family: var(--serif);
+  }
+  .prose .lead-label {
+    font-family: var(--mono); font-size: 13px; text-transform: uppercase;
+    color: var(--violet); letter-spacing: 0.04em; display: block; margin-bottom: 22px;
+  }
+  .prose em.term { font-style: italic; color: var(--violet-deep); }
+
+  .mini-fig { margin: 10px 0 30px; }
+  .mini-fig figcaption {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    color: var(--ash); margin-top: 8px; line-height: 1.4; letter-spacing: 0.04em;
+  }
+
+  /* ---------- figure panel ---------- */
+  figure.plate { margin: 0; }
+  .plate-grid {
+    position: relative; border: 0; border-radius: 0;
+    background: radial-gradient(var(--hairline) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-color: var(--panel);
+    padding: 24px;
+    overflow-x: auto;
+  }
+  .plate-grid svg { display: block; width: 100%; height: auto; }
+  .plate-grid.wide svg { min-width: 680px; }
+  .plate-meta {
+    display: flex; justify-content: space-between; gap: 16px;
+    margin-top: 12px; flex-wrap: wrap;
+  }
+  .plate-meta .r { text-align: right; }
+
+  /* ---------- ruled section header ---------- */
+  .ruled { display: flex; align-items: baseline; gap: 20px; }
+  .ruled h2 {
+    font-family: var(--serif); font-weight: 500; font-size: 27px;
+    margin: 0; white-space: nowrap; letter-spacing: -0.02em;
+  }
+  .ruled .rule { flex: 1 1 auto; height: 1px; background: var(--ink); opacity: 0.8; }
+  .ruled .toggle {
+    font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--ash);
+    white-space: nowrap; letter-spacing: 0.04em;
+  }
+  .ruled .toggle b { color: var(--violet); font-weight: 400; }
+
+  /* ---------- chapter index ---------- */
+  .chapters {
+    margin-top: 44px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px;
+  }
+  @media (max-width: 900px){ .chapters{ grid-template-columns: 1fr 1fr; gap: 40px; } }
+  @media (max-width: 560px){ .chapters{ grid-template-columns: 1fr; } }
+  .chap h3 {
+    font-family: var(--mono); font-weight: 700; font-size: 13px; line-height: 1.43;
+    text-transform: uppercase; color: var(--ink); margin: 0 0 16px; letter-spacing: 0.04em;
+  }
+  .chap h3 .n { color: var(--violet); margin-right: 8px; }
+  .chap ul { list-style: none; margin: 0; padding: 0; }
+  .chap li { display: flex; align-items: baseline; gap: 6px; line-height: 2; font-size: 16px; }
+  .chap li .lbl { white-space: nowrap; }
+  .chap li .dots {
+    flex: 1 1 auto; border-bottom: 1px dotted var(--tint);
+    transform: translateY(-4px); min-width: 12px;
+  }
+  .chap li .wc {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    color: var(--ash); white-space: nowrap; letter-spacing: 0.02em;
+  }
+
+  /* ---------- status meter ---------- */
+  .meter-wrap { border-top: 1px solid var(--ink); padding-top: 30px; }
+  .meter-head { display:flex; align-items:baseline; gap:16px; flex-wrap: wrap; }
+  .meter-head .label { font-family: var(--serif); font-size: 23px; font-weight: 500; color: var(--ink); }
+  .meter-bar {
+    font-family: var(--mono); font-size: 13px; letter-spacing: -0.08px;
+    color: var(--violet); margin: 18px 0 4px; line-height: 1.1; word-break: break-all;
+  }
+  .meter-bar .fade1 { color: var(--peri); }
+  .meter-bar .fade2 { color: var(--tint); }
+  .meter-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 40px; margin-top: 26px;
+  }
+  @media (max-width: 720px){ .meter-stats{ grid-template-columns: 1fr 1fr; } }
+  .stat .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ash); letter-spacing: 0.04em; }
+  .stat .v { font-size: 22px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .stat .v .u { font-size: 13px; color: var(--ash); font-style: italic; }
+
+  /* ---------- FAQ ---------- */
+  .faq { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 820px){ .faq{ grid-template-columns: 1fr; gap: 28px; } }
+  .faq-rail { list-style: none; margin: 0; padding: 0; }
+  .faq-rail li { font-size: 17px; line-height: 1.85; color: var(--ash); }
+  .faq-rail li.active { color: var(--ink); font-weight: 500; }
+  .faq-rail li.active::before { content: "→ "; color: var(--violet); }
+  .faq-card { background: var(--panel); border: 1px solid var(--hairline); border-radius: 4px; }
+  .faq-row { padding: 18px 18px; border-bottom: 1px solid var(--hairline); }
+  .faq-row:last-child { border-bottom: 0; }
+  .faq-row .q {
+    font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--ink);
+    margin-bottom: 10px; line-height: 1.5; letter-spacing: 0.02em;
+  }
+  .faq-row .q .io { color: var(--violet); }
+  .faq-row .a { font-size: 16px; line-height: 1.62; }
+  .faq-row .a code { font-family: var(--mono); font-size: 13px; color: var(--violet-deep); }
+
+  /* ---------- early access ---------- */
+  .access { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .access h2 { font-family: var(--serif); font-weight: 500; font-size: 32px; margin: 0; line-height: 1.22; letter-spacing: -0.02em; }
+  .access p { margin: 0; max-width: 36rem; line-height: 1.6; font-size: 17px; }
+  .keybtn {
+    display: inline-flex; align-items: center; height: 36px; padding: 0 18px;
+    font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--paper);
+    background: var(--violet); border: 1px solid var(--violet-deep); border-radius: 4px; cursor: pointer;
+    text-decoration: none; letter-spacing: 0.06em;
+    box-shadow: rgba(255,255,255,0.35) 1px 1px 0 1px inset, rgba(74,33,192,0.4) -1px -1px 0 1px inset;
+  }
+  .keybtn:hover { background: var(--violet-deep); }
+  .access .ml { font-size: 16px; }
+  .access .ml a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--tint); }
+  .access .ml a:hover { text-decoration-color: var(--violet); }
+
+  /* ---------- footer ---------- */
+  footer { margin-top: clamp(104px, 17vw, 224px); padding-bottom: 0; }
+  .colophon { text-align: center; color: var(--ink); }
+  .colophon .orn { font-family: var(--mono); color: var(--violet); font-size: 16px; margin-bottom: 24px; }
+  .colophon .line {
+    font-family: var(--mono); font-size: 12px; text-transform: uppercase; line-height: 1.75;
+    color: var(--ink); letter-spacing: 0.04em;
+  }
+  .colophon .line .pipe { color: var(--ash); }
+  .dither {
+    height: 56px; margin-top: 44px;
+    background-image: radial-gradient(var(--peri) 1px, transparent 1px);
+    background-size: 5px 5px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
+            mask-image: linear-gradient(to bottom, transparent, #000);
+    opacity: 0.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) { .flow-dot { animation: none !important; } }
+  .flow-dot {
+    stroke: var(--violet-deep); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 0.1 26; animation: flow 2.4s linear infinite;
+  }
+  @keyframes flow { to { stroke-dashoffset: -26.1; } }
+  .colophon .orn svg { width: 44px; height: auto; }
+  .pounce { margin: 0 0 8px; }
+  .pounce img { display: block; width: min(360px, 80vw); height: auto; border-radius: 6px; }
+  .pounce figcaption { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ash);
+                       margin-top: 10px; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="nyx" viewBox="0 0 200 236">
+      <path d="M146 210 C182 212 192 186 178 168 C172 160 164 162 166 170 C174 184 166 198 146 196 Z" fill="#1b1430"/>
+      <path d="M74 98 C56 122 44 162 48 198 C50 214 60 222 76 222 L124 222 C140 222 150 214 152 198 C156 162 144 122 126 98 Z" fill="#1b1430"/>
+      <polygon points="58,62 64,12 98,42" fill="#1b1430"/>
+      <polygon points="102,42 136,12 142,62" fill="#1b1430"/>
+      <polygon points="68,46 70,26 86,40" fill="#2f2452"/>
+      <polygon points="114,40 130,26 132,46" fill="#2f2452"/>
+      <ellipse cx="100" cy="74" rx="46" ry="40" fill="#1b1430"/>
+      <path d="M90 150 V220 M110 150 V220" stroke="#3a2d63" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M70 74 Q83 61 96 72 Q83 82 70 74 Z" fill="#8f6bff"/>
+      <path d="M104 72 Q117 61 130 74 Q117 82 104 72 Z" fill="#8f6bff"/>
+      <ellipse cx="83.5" cy="72.5" rx="1.9" ry="6" fill="#1b1430"/>
+      <ellipse cx="116.5" cy="72.5" rx="1.9" ry="6" fill="#1b1430"/>
+      <path d="M96 86 H104 L100 91 Z" fill="#b9a3ff"/>
+      <g stroke="#8f6bff" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <path d="M80 88 L34 80 M80 93 L32 95 M80 98 L36 108"/>
+        <path d="M120 88 L166 80 M120 93 L168 95 M120 98 L164 108"/>
+      </g>
+    </symbol>
+  </svg>
+
+<div class="page" id="top">
+
+  <!-- ======================= MASTHEAD ======================= -->
+  <header class="masthead">
+    <div class="wordmark">hackie<span class="caret">_</span></div>
+    <div class="credit">
+      <div class="lede">A self-updating context and harness layer that turns the reports you've read and the hunts you've run into a sharper brief for the next one.</div>
+      <div class="by">A field manual for an autonomous bug-bounty harness</div>
+    </div>
+  </header>
+
+  <div class="glyph-divider" style="margin-top:30px;">hackie</div>
+
+  <!-- ======================= OPENING SPREAD ======================= -->
+  <section class="block" style="margin-top:76px;">
+    <div class="spread">
+
+      <div class="prose">
+        <p class="drop"><span class="lead-label">Ch. 00 — The premise</span>Most tooling for bug bounty hunting is amnesiac. Each hunt starts from zero: the same recon, the same guesses, the same dead ends re-walked because nothing from last week survived. hackie is built on the opposite bet — that a hunt should leave the next one smarter.</p>
+
+        <figure class="mini-fig">
+          <svg viewBox="0 0 420 128" role="img" aria-label="Two stacked cards: a mortal finding on top, an immortal pattern below.">
+            <defs>
+              <marker id="mArrP" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#6d3bf5"/></marker>
+            </defs>
+            <rect x="1" y="8" width="244" height="46" fill="#f3effd" stroke="#6d3bf5" stroke-width="1.3"/>
+            <text x="15" y="27" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">TIER 01 · MORTAL</text>
+            <text x="15" y="44" font-family="Fraunces,serif" font-size="13" fill="#1b1430">a finding — one bug, one target</text>
+            <rect x="1" y="74" width="244" height="46" fill="#ede7fe" stroke="#4a21c0" stroke-width="1.3"/>
+            <text x="15" y="93" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">TIER 02 · IMMORTAL</text>
+            <text x="15" y="110" font-family="Fraunces,serif" font-size="13" fill="#1b1430">a pattern — the technique</text>
+            <path d="M123 54 V74" fill="none" stroke="#9a7cf0" stroke-width="1.3" marker-end="url(#mArrP)"/>
+            <text x="280" y="46" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">A FIX IS EVIDENCE</text>
+            <text x="280" y="60" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">FOR THE PATTERN,</text>
+            <text x="280" y="74" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">NOT AGAINST IT</text>
+          </svg>
+          <figcaption>Fig_000 — [two tiers of knowledge]</figcaption>
+        </figure>
+
+        <p>Its whole worldview fits in one line. A <em class="term">finding</em> is mortal: a specific bug on a specific target, with a lifecycle that ends when the bug is fixed. A <em class="term">pattern</em> is immortal: the reusable technique the finding taught you, written to apply to targets it has never seen. A fix closes the finding and leaves the pattern standing.</p>
+
+        <p>Ingesting a report distils both. Hunting a target assembles the relevant patterns into a brief, drives one live session, then captures what you actually tried — hits <em class="term">and</em> misses — back into the store. Over many hunts the brief stops being generic and starts reflecting how you hunt and what has worked on this target before. The machine proposes the candidates; the hunter commits only what survives scrutiny.</p>
+      </div>
+
+      <!-- HERO: exploded isometric drawing -->
+      <figure class="plate">
+        <div class="plate-grid">
+          <svg viewBox="0 0 776 600" role="img" aria-labelledby="iso-t iso-d">
+            <title id="iso-t">hackie, exploded</title>
+            <desc id="iso-d">An exploded isometric view of hackie as three stacked layers — a knowledge store at the base, one live hunt in the middle, and distillation on top — joined by a loop that writes every hunt back into the store.</desc>
+            <defs>
+              <marker id="isoArr" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#6d3bf5"/></marker>
+              <marker id="calDot" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5"><circle cx="3.5" cy="3.5" r="2.6" fill="#6d3bf5"/></marker>
+              <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="7" stroke="#c7b6fb" stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <!-- rotated figure identifiers -->
+            <text x="24" y="300" transform="rotate(-90 24 300)" font-family="Space Mono,monospace" font-size="11" fill="#8b83a6" letter-spacing="4" text-anchor="middle">FIG_001</text>
+            <text x="760" y="300" transform="rotate(90 760 300)" font-family="Space Mono,monospace" font-size="10" fill="#8b83a6" letter-spacing="2" text-anchor="middle">[ HACKIE · EXPLODED VIEW ]</text>
+
+            <!-- exploded alignment connectors (dashed) -->
+            <g stroke="#c7b6fb" stroke-width="1" stroke-dasharray="4 4" fill="none">
+              <line x1="215" y1="128" x2="215" y2="285"/>
+              <line x1="545" y1="128" x2="545" y2="285"/>
+              <line x1="215" y1="303" x2="215" y2="460"/>
+              <line x1="545" y1="303" x2="545" y2="460"/>
+            </g>
+
+            <!-- the loop, sweeping up the left -->
+            <path d="M225 478 C 95 450, 95 150, 220 112" fill="none" stroke="#6d3bf5" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#isoArr)"/>
+            <text x="92" y="300" transform="rotate(-90 92 300)" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5" letter-spacing="2" text-anchor="middle">THE LOOP · WRITE BACK</text>
+
+            <!-- ===== SLAB A · DISTILL (top) ===== -->
+            <g>
+              <polygon points="215,110 380,196 380,214 215,128" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="215,110 380,196 380,214 215,128" fill="url(#hatch)"/>
+              <polygon points="380,196 545,110 545,128 380,214" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="380,42 545,110 380,178 215,110" fill="#f3eefe" stroke="#5a2fd0" stroke-width="1.3"/>
+              <!-- motif: funnel = distil (two converging mini-diamonds) -->
+              <polygon points="380,88 414,105 380,122 346,105" fill="#ddd0fb" stroke="#6d3bf5" stroke-width="1"/>
+              <polygon points="380,112 400,122 380,132 360,122" fill="#c7b6fb" stroke="#6d3bf5" stroke-width="1"/>
+              <!-- callout -->
+              <line x1="545" y1="110" x2="612" y2="92" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <text x="616" y="88" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">03 · DISTILL</text>
+              <text x="616" y="104" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">capture · graduate</text>
+            </g>
+
+            <!-- ===== SLAB B · HUNT (middle) ===== -->
+            <g>
+              <polygon points="215,285 380,371 380,389 215,303" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="215,285 380,371 380,389 215,303" fill="url(#hatch)"/>
+              <polygon points="380,371 545,285 545,303 380,389" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="380,217 545,285 380,353 215,285" fill="#f3eefe" stroke="#5a2fd0" stroke-width="1.3"/>
+              <!-- motif: console screen (mini iso tile + cursor) -->
+              <polygon points="380,263 422,285 380,307 338,285" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1"/>
+              <line x1="366" y1="285" x2="380" y2="292" stroke="#6d3bf5" stroke-width="1.4"/>
+              <line x1="380" y1="292" x2="396" y2="284" stroke="#6d3bf5" stroke-width="1.4"/>
+              <!-- callout -->
+              <line x1="545" y1="285" x2="612" y2="267" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <text x="616" y="263" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">02 · HUNT</text>
+              <text x="616" y="279" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">brief · recon</text>
+              <!-- scope-guard tag on front-left cut face -->
+              <text x="236" y="322" font-family="Space Mono,monospace" font-size="8" fill="#4a21c0" transform="rotate(27 236 322)">SCOPE GUARD</text>
+            </g>
+
+            <!-- ===== SLAB C · KNOWLEDGE (base) ===== -->
+            <g>
+              <polygon points="215,460 380,546 380,564 215,478" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="215,460 380,546 380,564 215,478" fill="url(#hatch)"/>
+              <polygon points="380,546 545,460 545,478 380,564" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
+              <polygon points="380,392 545,460 380,528 215,460" fill="#f3eefe" stroke="#5a2fd0" stroke-width="1.3"/>
+              <!-- motif: three stacked file cards -->
+              <polygon points="356,436 404,460 380,472 332,448" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1"/>
+              <polygon points="372,444 420,468 396,480 348,456" fill="#ddd0fb" stroke="#6d3bf5" stroke-width="1"/>
+              <polygon points="388,452 436,476 412,488 364,464" fill="#c7b6fb" stroke="#6d3bf5" stroke-width="1"/>
+              <!-- callout -->
+              <line x1="545" y1="460" x2="612" y2="442" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <text x="616" y="438" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">01 · KNOWLEDGE</text>
+              <text x="616" y="454" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">patterns · findings</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="plate-meta">
+          <span class="fig-num">FIG_001</span>
+          <span class="fig-num r">[hackie · three layers, exploded]</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="glyph-divider block-tight">the loop, in detail</div>
+
+  <!-- ======================= FULL-WIDTH LOOP PLATE ======================= -->
+  <section class="block-tight" style="margin-top:48px;">
+    <figure class="plate">
+      <div class="plate-grid wide">
+        <svg viewBox="0 0 784 368" role="img" aria-labelledby="loop-t loop-d">
+          <title id="loop-t">The hunt loop</title>
+          <desc id="loop-d">File-backed knowledge becomes a launch brief that drives one live Claude hunt behind a scope guard; session capture and an adversarially verified graduation write confirmed hits back into the knowledge store, then the index is rebuilt.</desc>
+          <defs>
+            <marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#6d3bf5"/></marker>
+            <marker id="arrLive" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#4a21c0"/></marker>
+            <marker id="arrAsh" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#9a7cf0"/></marker>
+          </defs>
+
+          <rect x="12" y="20" width="220" height="300" fill="none" stroke="#c7b6fb" stroke-width="1"/>
+          <text x="28" y="12" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5">01 · KNOWLEDGE — FILE-BACKED</text>
+
+          <g font-family="Space Mono,monospace">
+            <rect x="30" y="38" width="184" height="54" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="42" y="57" font-size="9" fill="#8b83a6">TIER 02</text>
+            <text x="42" y="74" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Patterns</text>
+            <text x="42" y="88" font-size="9" fill="#8b83a6">patterns/&lt;class&gt;/*.md</text>
+
+            <rect x="30" y="102" width="184" height="54" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="42" y="121" font-size="9" fill="#8b83a6">TARGET</text>
+            <text x="42" y="138" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Dossier + style</text>
+            <text x="42" y="152" font-size="9" fill="#8b83a6">programs/&lt;t&gt;/README.md</text>
+
+            <rect x="30" y="166" width="184" height="54" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="42" y="185" font-size="9" fill="#8b83a6">TIER 01</text>
+            <text x="42" y="202" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Findings</text>
+            <text x="42" y="216" font-size="9" fill="#8b83a6">programs/&lt;t&gt;/findings/</text>
+
+            <rect x="30" y="230" width="184" height="54" fill="#f3effd" stroke="#9a7cf0" stroke-width="1.2"/>
+            <text x="42" y="249" font-size="9" fill="#8b83a6">SEARCH INDEX</text>
+            <text x="42" y="266" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Recall</text>
+            <text x="42" y="280" font-size="9" fill="#8b83a6">.index.db · FTS5</text>
+
+            <text x="122" y="306" font-size="9" fill="#8b83a6" text-anchor="middle">STORE ONCE · INDEX FOR RECALL</text>
+          </g>
+
+          <rect x="268" y="20" width="480" height="188" fill="none" stroke="#c7b6fb" stroke-width="1"/>
+          <text x="284" y="12" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5">02 · ONE LIVE HUNT</text>
+
+          <g font-family="Space Mono,monospace">
+            <rect x="286" y="50" width="140" height="62" fill="#ffffff" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="298" y="69" font-size="9" fill="#8b83a6">HARNESS</text>
+            <text x="298" y="86" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Launch brief</text>
+            <text x="298" y="101" font-size="9" fill="#8b83a6">AGENTS.md</text>
+
+            <rect x="452" y="50" width="140" height="62" fill="#ede7fe" stroke="#6d3bf5" stroke-width="2"/>
+            <text x="464" y="69" font-size="9" fill="#8b83a6">OPERATOR · TUI</text>
+            <text x="464" y="86" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Hunt console</text>
+            <text x="464" y="101" font-size="9" fill="#8b83a6">hackie hunt</text>
+
+            <rect x="618" y="50" width="118" height="62" fill="#ffffff" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="630" y="69" font-size="9" fill="#8b83a6">AGENT · LLM</text>
+            <text x="630" y="86" font-family="Fraunces,serif" font-size="15" fill="#1b1430">Claude hunter</text>
+            <text x="630" y="101" font-size="9" fill="#8b83a6">claude -p</text>
+
+            <rect x="286" y="134" width="140" height="56" fill="#ffffff" stroke="#9a7cf0" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <text x="298" y="153" font-size="9" fill="#8b83a6">RECON</text>
+            <text x="298" y="169" font-family="Fraunces,serif" font-size="15" fill="#1b1430">subfinder→httpx</text>
+            <text x="298" y="183" font-size="9" fill="#8b83a6">dnsx · katana</text>
+
+            <rect x="452" y="134" width="140" height="56" fill="#f3effd" stroke="#4a21c0" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="464" y="153" font-size="9" fill="#4a21c0">PRETOOLUSE HOOK</text>
+            <text x="464" y="169" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Scope guard</text>
+            <text x="464" y="183" font-size="9" fill="#8b83a6">deny out-of-scope</text>
+
+            <rect x="618" y="134" width="118" height="56" fill="#ffffff" stroke="#9a7cf0" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <text x="630" y="153" font-size="9" fill="#8b83a6">AUTHORIZED</text>
+            <text x="630" y="169" font-family="Fraunces,serif" font-size="15" fill="#1b1430">In-scope</text>
+            <text x="630" y="183" font-size="9" fill="#8b83a6">hosts · APIs</text>
+          </g>
+
+          <rect x="268" y="226" width="480" height="134" fill="none" stroke="#c7b6fb" stroke-width="1"/>
+          <text x="284" y="244" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5">03 · DISTILL — MODEL PROPOSES, STORE KEEPS</text>
+
+          <g font-family="Space Mono,monospace">
+            <rect x="618" y="258" width="118" height="92" fill="#ffffff" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="630" y="277" font-size="9" fill="#8b83a6">WORKER</text>
+            <text x="630" y="294" font-family="Fraunces,serif" font-size="15" fill="#1b1430">Capture</text>
+            <text x="630" y="309" font-size="9" fill="#8b83a6">SessionEnd</text>
+            <text x="630" y="324" font-size="9" fill="#8b83a6">attempts.jsonl</text>
+
+            <rect x="452" y="258" width="140" height="92" fill="#ede7fe" stroke="#4a21c0" stroke-width="1.8"/>
+            <text x="464" y="277" font-size="9" fill="#4a21c0">ADVERSARIAL</text>
+            <text x="464" y="294" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Graduate</text>
+            <text x="464" y="309" font-size="9" fill="#8b83a6">gates in code</text>
+            <text x="464" y="324" font-size="9" fill="#8b83a6">→ verifier</text>
+
+            <rect x="286" y="258" width="140" height="92" fill="#ffffff" stroke="#6d3bf5" stroke-width="1.2"/>
+            <text x="298" y="277" font-size="9" fill="#8b83a6">CLI</text>
+            <text x="298" y="294" font-family="Fraunces,serif" font-size="16" fill="#1b1430">Ingest</text>
+            <text x="298" y="309" font-size="9" fill="#8b83a6">extract · draft</text>
+            <text x="298" y="324" font-size="9" fill="#8b83a6">merge</text>
+          </g>
+
+          <path d="M214 65 C 250 65, 250 81, 286 81" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <text x="250" y="40" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6" text-anchor="middle">ORIENT</text>
+          <path d="M426 81 H452" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M592 78 H618" fill="none" stroke="#4a21c0" stroke-width="2" marker-end="url(#arrLive)"/>
+          <path d="M618 96 H592" fill="none" stroke="#4a21c0" stroke-width="2" marker-end="url(#arrLive)"/>
+          <path d="M592 78 H618" class="flow-dot" fill="none"/>
+          <path d="M677 112 V126 H522 V134" fill="none" stroke="#4a21c0" stroke-width="1.8" marker-end="url(#arrLive)"/>
+          <text x="600" y="122" font-family="Space Mono,monospace" font-size="8" fill="#4a21c0" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">TOOL CALL</text>
+          <path d="M592 162 H618" fill="none" stroke="#4a21c0" stroke-width="1.8" marker-end="url(#arrLive)"/>
+          <text x="605" y="155" font-family="Space Mono,monospace" font-size="7" fill="#6d3bf5" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">ALLOW</text>
+          <path d="M356 134 V122 H452 V112" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" marker-end="url(#arrAsh)"/>
+          <path d="M736 98 H764 V318 H736" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" marker-end="url(#arrAsh)"/>
+          <text x="775" y="214" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6" text-anchor="middle" transform="rotate(90 775 214)">SESSION END</text>
+          <path d="M618 304 H592" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <text x="605" y="297" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">HITS</text>
+          <path d="M452 304 H426" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <text x="439" y="297" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">PASS</text>
+          <path d="M286 304 C 240 304, 232 258, 214 258" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <text x="122" y="340" font-family="Space Mono,monospace" font-size="9" fill="#6d3bf5" text-anchor="middle">↑ WRITE BACK · REINDEX</text>
+        </svg>
+      </div>
+      <figcaption class="plate-meta">
+        <span class="fig-num">FIG_003</span>
+        <span class="fig-num r">[knowledge → hunt → distill, traced]</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ======================= TABLE OF CONTENTS ======================= -->
+  <section class="block">
+    <div class="ruled">
+      <h2>Contents.</h2>
+      <span class="rule"></span>
+      <span class="toggle"><b>CHAPTERS</b> · SUBSYSTEMS</span>
+    </div>
+
+    <div class="chapters">
+      <div class="chap">
+        <h3><span class="n">01</span>The store</h3>
+        <ul>
+          <li><span class="lbl">Two tiers</span><span class="dots"></span><span class="wc">mortal / immortal</span></li>
+          <li><span class="lbl">Recall index</span><span class="dots"></span><span class="wc">FTS5 · SQLite</span></li>
+          <li><span class="lbl">Orient digest</span><span class="dots"></span><span class="wc">walked ground</span></li>
+          <li><span class="lbl">Account vault</span><span class="dots"></span><span class="wc">per target</span></li>
+        </ul>
+      </div>
+      <div class="chap">
+        <h3><span class="n">02</span>The hunt</h3>
+        <ul>
+          <li><span class="lbl">Harness brief</span><span class="dots"></span><span class="wc">24K budget</span></li>
+          <li><span class="lbl">Hunt console</span><span class="dots"></span><span class="wc">OpenTUI</span></li>
+          <li><span class="lbl">Recon chain</span><span class="dots"></span><span class="wc">subfinder→katana</span></li>
+          <li><span class="lbl">Siege mode</span><span class="dots"></span><span class="wc">2nd Claude</span></li>
+        </ul>
+      </div>
+      <div class="chap">
+        <h3><span class="n">03</span>The cage</h3>
+        <ul>
+          <li><span class="lbl">Scope guard</span><span class="dots"></span><span class="wc">PreToolUse</span></li>
+          <li><span class="lbl">Validity gates</span><span class="dots"></span><span class="wc">6 · code-only</span></li>
+          <li><span class="lbl">Control triad</span><span class="dots"></span><span class="wc">authz in code</span></li>
+          <li><span class="lbl">Noise catalogue</span><span class="dots"></span><span class="wc">unpaid closures</span></li>
+        </ul>
+      </div>
+      <div class="chap">
+        <h3><span class="n">04</span>Distillation</h3>
+        <ul>
+          <li><span class="lbl">Capture</span><span class="dots"></span><span class="wc">SessionEnd</span></li>
+          <li><span class="lbl">Graduate</span><span class="dots"></span><span class="wc">adversarial verify</span></li>
+          <li><span class="lbl">Ingest</span><span class="dots"></span><span class="wc">reports → both</span></li>
+          <li><span class="lbl">Enrich</span><span class="dots"></span><span class="wc">dossier grows</span></li>
+        </ul>
+      </div>
+      <div class="chap">
+        <h3><span class="n">05</span>Coverage</h3>
+        <ul>
+          <li><span class="lbl">Coverage matrix</span><span class="dots"></span><span class="wc">surface × class</span></li>
+          <li><span class="lbl">BAC matrix</span><span class="dots"></span><span class="wc">action × role</span></li>
+          <li><span class="lbl">Class-major sweep</span><span class="dots"></span><span class="wc">gapfill</span></li>
+          <li><span class="lbl">VRT mapping</span><span class="dots"></span><span class="wc">Bugcrowd</span></li>
+        </ul>
+      </div>
+      <div class="chap">
+        <h3><span class="n">06</span>Accounting</h3>
+        <ul>
+          <li><span class="lbl">Evals harness</span><span class="dots"></span><span class="wc">judge-finding</span></li>
+          <li><span class="lbl">Honest ledger</span><span class="dots"></span><span class="wc">paid / dup / N/A</span></li>
+          <li><span class="lbl">Cost + ROI</span><span class="dots"></span><span class="wc">per class</span></li>
+          <li><span class="lbl">hackie notes</span><span class="dots"></span><span class="wc">timeline feed</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= THE CAGE ======================= -->
+  <section class="block">
+    <div class="ruled">
+      <h2>The cage.</h2>
+      <span class="rule"></span>
+      <span class="toggle">CODE DECIDES · <b>NOT THE MODEL</b></span>
+    </div>
+
+    <div class="spread" style="margin-top:52px;">
+      <div class="prose">
+        <p class="drop"><span class="lead-label">Ch. 03 — Validity, in code</span>A model that grades its own homework will always pass. hackie's answer is to move every claim that could be wishful out of the model's prose and into plain code reading files on disk. Nothing here asks a model whether a finding is real.</p>
+
+        <p>A tool call that names an out-of-scope destination never executes — the scope guard denies it at the <em class="term">PreToolUse</em> hook, before the request leaves the machine. Six deterministic gates then stand between an observed hit and a written finding: the cited evidence must exist, a recorded exchange must be present, quoted bytes must be on disk, the surface must be in scope, every authorization claim must carry a confirmed <em class="term">control triad</em>, and known unpaid-closure classes must be answered. A failing gate routes the hit to review with its reason; nothing is discarded.</p>
+
+        <p>The triad is the sharp part. An authz claim is decided by three recorded exchanges and two markers planted before the test: a positive control the session is entitled to, a negative control that does not exist, and the test it must not reach. A status code is never a verdict — a 200 can be a denial page and a 403 can be the WAF. The honest default is <em class="term">unresolved</em>, never a polite word for secure.</p>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-grid wide">
+          <svg viewBox="0 0 520 360" role="img" aria-labelledby="triad-t triad-d">
+            <title id="triad-t">The control triad</title>
+            <desc id="triad-d">Three recorded exchanges — a positive control the session owns, a negative control that does not exist, and the protected test resource — with planted markers, decided in code to CONFIRMED, DISPROVEN or UNRESOLVED.</desc>
+            <defs>
+              <marker id="tArr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#6d3bf5"/></marker>
+            </defs>
+            <text x="20" y="26" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5">FIG_002 · CONTROL TRIAD</text>
+
+            <g font-family="Space Mono,monospace">
+              <rect x="20" y="46" width="300" height="56" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.4"/>
+              <text x="34" y="66" font-size="9" fill="#6d3bf5">POSITIVE CONTROL</text>
+              <text x="34" y="84" font-family="Fraunces,serif" font-size="15" fill="#1b1430">account A reads A's own record</text>
+              <text x="34" y="97" font-size="8" fill="#8b83a6">carries pos_marker · the shape works</text>
+
+              <rect x="20" y="118" width="300" height="56" fill="#f3effd" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="5 4"/>
+              <text x="34" y="138" font-size="9" fill="#8b83a6">NEGATIVE CONTROL</text>
+              <text x="34" y="156" font-family="Fraunces,serif" font-size="15" fill="#1b1430">a record that does not exist</text>
+              <text x="34" y="169" font-size="8" fill="#8b83a6">what "nothing here" looks like in bytes</text>
+
+              <rect x="20" y="190" width="300" height="56" fill="#ffffff" stroke="#4a21c0" stroke-width="1.8"/>
+              <text x="34" y="210" font-size="9" fill="#4a21c0">TEST</text>
+              <text x="34" y="228" font-family="Fraunces,serif" font-size="15" fill="#1b1430">A reaches B's protected record</text>
+              <text x="34" y="241" font-size="8" fill="#8b83a6">finding only if protected_marker shows</text>
+            </g>
+
+            <path d="M320 74 C 360 74, 360 146, 400 146" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+            <path d="M320 146 H400" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+            <path d="M320 218 C 360 218, 360 146, 400 146" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+
+            <rect x="400" y="118" width="104" height="56" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.8"/>
+            <text x="452" y="138" font-family="Space Mono,monospace" font-size="9" fill="#6d3bf5" text-anchor="middle">triad.py</text>
+            <text x="452" y="155" font-family="Fraunces,serif" font-size="15" fill="#1b1430" text-anchor="middle">verdict</text>
+            <text x="452" y="168" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle">in code</text>
+
+            <g font-family="Space Mono,monospace" font-size="10">
+              <rect x="400" y="196" width="104" height="22" fill="#ffffff" stroke="#6d3bf5" stroke-width="1.6"/>
+              <text x="452" y="211" fill="#4a21c0" text-anchor="middle">CONFIRMED</text>
+              <rect x="400" y="224" width="104" height="22" fill="#ffffff" stroke="#c7b6fb" stroke-width="1.6"/>
+              <text x="452" y="239" fill="#8b83a6" text-anchor="middle">DISPROVEN</text>
+              <rect x="400" y="252" width="104" height="22" fill="#f3effd" stroke="#9a7cf0" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <text x="452" y="267" fill="#8b83a6" text-anchor="middle">UNRESOLVED</text>
+            </g>
+            <path d="M452 174 V196" fill="none" stroke="#6d3bf5" stroke-width="1.5"/>
+
+            <text x="20" y="300" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">STATUS CODES ARE NEVER READ AS A VERDICT.</text>
+            <text x="20" y="316" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">200 CAN BE A DENIAL PAGE · 403 CAN BE THE WAF.</text>
+            <text x="20" y="338" font-family="Space Mono,monospace" font-size="9" fill="#6d3bf5">UNRESOLVED IS NOT A POLITE WORD FOR SECURE.</text>
+          </svg>
+        </div>
+        <figcaption class="plate-meta">
+          <span class="fig-num">FIG_002</span>
+          <span class="fig-num r">[control triad · authz]</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= STATUS METER ======================= -->
+  <section class="block">
+    <div class="meter-wrap">
+      <div class="meter-head">
+        <span class="label">Build status</span>
+      </div>
+      <div class="meter-bar">
+        ███████████████████████████████████████████<span class="fade1">███████████</span><span class="fade2">▓▓▒▒░░</span>
+      </div>
+      <div class="meter-stats">
+        <div class="stat"><div class="k">Pipeline</div><div class="v">end&nbsp;to&nbsp;end <span class="u">working</span></div></div>
+        <div class="stat"><div class="k">Patterns stored</div><div class="v">120+ <span class="u">.md files</span></div></div>
+        <div class="stat"><div class="k">Captured attempts</div><div class="v">500+ <span class="u">hits + misses</span></div></div>
+        <div class="stat"><div class="k">Brief budget</div><div class="v">24K <span class="u">chars, flat</span></div></div>
+        <div class="stat"><div class="k">Validity gates</div><div class="v">6 <span class="u">decided in code</span></div></div>
+        <div class="stat"><div class="k">Scope guard</div><div class="v">every <span class="u">network call</span></div></div>
+        <div class="stat"><div class="k">Interface</div><div class="v">OpenTUI <span class="u">Bun · React</span></div></div>
+        <div class="stat"><div class="k">API key</div><div class="v">none <span class="u">required</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="block">
+    <div class="ruled">
+      <h2>Questions.</h2>
+      <span class="rule"></span>
+      <span class="toggle"><b>IN</b> / OUT</span>
+    </div>
+
+    <div class="faq" style="margin-top:44px;">
+      <ul class="faq-rail">
+        <li class="active">Do I need an API key?</li>
+        <li>Can it wander off scope?</li>
+        <li>Does it grade its own work?</li>
+        <li>What survives a hunt?</li>
+        <li>Who commits new patterns?</li>
+      </ul>
+
+      <div class="faq-card">
+        <div class="faq-row">
+          <div class="q"><span class="io">IN:</span> &nbsp;DO I NEED AN API KEY?</div>
+          <div class="a">No. hackie reaches Claude through whichever backend is present — your <code>claude</code> CLI subscription by default, the <code>anthropic</code> SDK when <code>ANTHROPIC_API_KEY</code> is set, or its own key for structured calls only. Hunt sessions stay on the subscription.</div>
+        </div>
+        <div class="faq-row">
+          <div class="q"><span class="io">IN:</span> &nbsp;CAN THE HUNTER WANDER OFF SCOPE?</div>
+          <div class="a">Every tool call passes the scope guard first, a <code>PreToolUse</code> hook that denies out-of-scope destinations before they execute. Scope is a per-target property, stored and prefilled into every launch.</div>
+        </div>
+        <div class="faq-row">
+          <div class="q"><span class="io">OUT:</span> DOES THE MODEL GRADE ITS OWN WORK?</div>
+          <div class="a">No. Six validity gates run in plain code before any paid model call. What survives is re-checked by a <em>different</em> model in a clean context, and only a confirmed verdict publishes a finding.</div>
+        </div>
+        <div class="faq-row">
+          <div class="q"><span class="io">OUT:</span> WHAT ACTUALLY SURVIVES A HUNT?</div>
+          <div class="a">On <code>SessionEnd</code> a detached worker distils every attempt — hits and misses — into <code>attempts.jsonl</code>. Confirmed hits graduate into findings and patterns; the misses become the next hunt's walked-ground digest.</div>
+        </div>
+        <div class="faq-row">
+          <div class="q"><span class="io">IN:</span> &nbsp;WHO COMMITS NEW PATTERNS?</div>
+          <div class="a">You do. The machine proposes candidates as files on disk; nothing self-installs. Patterns shape every future brief, so they land only when you review and commit them.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= EARLY ACCESS ======================= -->
+  <section class="block">
+    <div class="access">
+      <figure class="pounce">
+        <img src="/hackie/nyx-pounce.jpg" alt="Nyx, hackie's black cat, pouncing on a butterfly labelled Critical SSRF" width="1024" height="1024" loading="lazy">
+        <figcaption>Nyx, mid-pounce — the catch: critical SSRF</figcaption>
+      </figure>
+      <h2>Run your first captured hunt</h2>
+      <p>hackie is file-backed, local-first, and built to evolve from labeled outcomes rather than vibes. Point it at a target you are authorized to test, and let the next hunt inherit this one.</p>
+      <a class="keybtn" href="#top">Request early access</a>
+      <div class="ml">or read the architecture and <a href="#top">join the mailing list</a>.</div>
+    </div>
+  </section>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer>
+    <div class="colophon">
+      <div class="orn"><svg viewBox="0 0 200 236" role="img" aria-label="Nyx, hackie's black cat"><use href="#nyx"/></svg></div>
+      <div class="line"><span class="pipe">|</span> hackie <span class="pipe">·</span> knowledge → hunt → distill <span class="pipe">|</span></div>
+      <div class="line"><span class="pipe">|</span> findings are mortal <span class="pipe">·</span> patterns are immortal <span class="pipe">|</span></div>
+      <div class="line"><span class="pipe">|</span> the machine proposes <span class="pipe">·</span> the hunter commits <span class="pipe">|</span></div>
+    </div>
+    <div class="dither"></div>
+  </footer>
+
+</div>
+</body>
+</html>
