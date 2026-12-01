@@ -6,9 +6,12 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // /hackie serves the static hackie landing page from public/hackie/.
+  // /hackie and /flamingo serve static landing pages from public/.
   async rewrites() {
-    return [{ source: '/hackie', destination: '/hackie/index.html' }]
+    return [
+      { source: '/hackie', destination: '/hackie/index.html' },
+      { source: '/flamingo', destination: '/flamingo/index.html' },
+    ]
   },
 }
 

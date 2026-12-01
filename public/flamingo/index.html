@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flamingo</title>
+<meta name="description" content="Flamingo: a security inbox that reads every report sent to security@, checks the claim against your source code, and tells you which ones are real.">
+<meta property="og:title" content="Flamingo">
+<meta property="og:description" content="A security inbox that checks every vulnerability report against your source code.">
+<meta property="og:image" content="https://www.game0v3r.in/flamingo/flamingo-sorting.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  /* Layout: opens like a printed manual (wordmark, premise, two drawn figures), then
+     becomes a product walkthrough where each step is told in words and as the desktop
+     window where it happens. White paper,
+     one pink ink, windows floating on dotted pink plates. Single light theme. */
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --blush: #fff6f9;      /* plate ground behind windows */
+    --wash:  #fde7ef;      /* selected rows, highlighted code */
+    --line:  #f1dfe6;      /* hairlines */
+    --tint:  #f7b6cd;      /* dots, dashed rules */
+    --rose:  #e8799f;
+    --pink:  #d6336c;      /* the one ink */
+    --pink-deep: #a61e4d;
+    --ink:   #24121b;      /* headings */
+    --body:  #4d3843;      /* running text */
+    --ash:   #9a7f8b;      /* labels */
+    --chrome:#f8f3f5;      /* window title bars */
+    --ok:    #1a7f4b;
+    --warn:  #b25e00;
+    --bad:   #c22a2a;
+    --mute:  #7c6a72;
+    --serif: 'Fraunces', 'Hoefler Text', Georgia, serif;
+    --sans:  'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono:  'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  img { max-width: 100%; }
+  body { background: var(--paper); color: var(--body); font-family: var(--sans); font-size: 16px; line-height: 1.6;
+         -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1240px; margin: 0 auto; padding-block: 0;
+          padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  @media (min-width: 900px) { .page { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(48px, env(safe-area-inset-right, 0px)); } }
+  h1, h2, h3 { font-family: var(--serif); color: var(--ink); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ash); }
+  .label b { color: var(--pink); font-weight: 500; }
+  code, .mono { font-family: var(--mono); }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+  /* ---------- nav ---------- */
+  .nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-top: 28px; }
+  .wordmark { font-family: var(--serif); font-weight: 600; font-size: 32px; color: var(--pink); letter-spacing: -0.035em; text-decoration: none; line-height: 1; }
+  .wordmark span { color: var(--ink); }
+  .nav-links { display: flex; gap: 24px; margin-left: auto; flex-wrap: wrap; }
+  .nav-links a { font-size: 14.5px; text-decoration: none; color: var(--body); }
+  .nav-links a:hover { color: var(--pink); }
+  .btn { display: inline-flex; align-items: center; height: 42px; padding: 0 20px; border-radius: 999px; font: 500 15px var(--sans);
+         text-decoration: none; border: 1px solid var(--pink-deep); background: var(--pink); color: #fff; cursor: pointer; }
+  .btn:hover { background: var(--pink-deep); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--tint); }
+  .btn.ghost:hover { border-color: var(--pink); color: var(--pink); background: transparent; }
+  .btn.small { height: 36px; padding: 0 16px; font-size: 14px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding-top: clamp(48px, 8vw, 96px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 82px); line-height: 0.98; max-width: 14ch; }
+  .hero h1 em { font-style: italic; color: var(--pink); font-weight: 400; }
+  .hero .lede { font-size: clamp(17px, 2vw, 20px); max-width: 40rem; line-height: 1.55; }
+  .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* ---------- plates and windows ---------- */
+  .plate { background: radial-gradient(var(--tint) 1px, transparent 1.2px) 0 0 / 20px 20px, var(--blush);
+           border-radius: 20px; padding: clamp(14px, 3vw, 36px); min-width: 0; }
+  .plate-cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .win { background: #fff; border: 1px solid #ead9e0; border-radius: 12px; overflow: hidden; text-align: left;
+         box-shadow: 0 1px 0 #fff inset, 0 24px 48px -20px rgba(166,30,77,.28), 0 6px 14px -6px rgba(36,18,27,.12);
+         font-size: 13.5px; line-height: 1.5; color: var(--ink); min-width: 0; }
+  .win-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 38px; padding: 0 14px;
+             background: var(--chrome); border-bottom: 1px solid #ead9e0; }
+  .lights { display: flex; gap: 7px; }
+  .lights i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .win-title { font: 500 12.5px var(--sans); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { display: inline-block; font: 600 11px var(--sans); padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .valid { color: var(--ok); } .invalid { color: var(--mute); } .needs_review { color: var(--warn); } .escalate, .high { color: var(--bad); }
+  .medium { color: var(--warn); }
+  .mk { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--pink); color: #fff;
+        font: 700 10.5px var(--mono); vertical-align: middle; margin: 0 4px; flex: none; }
+
+  /* ---------- hero app ---------- */
+  .hero .plate { width: 100%; margin-top: 26px; }
+  .app { display: grid; grid-template-columns: 172px minmax(0, 1fr) minmax(0, 1.25fr); min-height: 470px; }
+  .side { background: #fcf8fa; border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .side .label { padding: 4px 8px 8px; }
+  .side button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px;
+                 background: transparent; font: 500 13.5px var(--sans); color: var(--body); cursor: pointer; text-align: left; }
+  .side button:hover { background: var(--line); }
+  .side button[aria-pressed="true"] { background: var(--wash); color: var(--pink-deep); }
+  .side button span { font: 500 11.5px var(--mono); color: var(--ash); }
+  .list { border-right: 1px solid var(--line); overflow: hidden; }
+  .list button { display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: #fff;
+                 font: inherit; color: inherit; cursor: pointer; }
+  .list button:hover { background: #fffafc; }
+  .list button[aria-current="true"] { background: var(--wash); box-shadow: inset 3px 0 0 var(--pink); }
+  .list .subj { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .from { color: var(--mute); font-size: 12.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .list .empty { padding: 28px 14px; color: var(--mute); }
+  .detail { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .detail h3 { font: 600 16px var(--sans); letter-spacing: 0; overflow-wrap: anywhere; }
+  .detail .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .detail .sum { color: var(--body); }
+  .ev { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .ev div { padding: 9px 12px; border-top: 1px solid var(--line); color: var(--body); }
+  .ev div:first-child { border-top: 0; }
+  .ev code { color: var(--pink-deep); font-size: 12px; display: block; }
+  .detail .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .fake-btn { font: 500 12.5px var(--sans); padding: 6px 12px; border-radius: 7px; border: 1px solid #e6d5dc; background: #fff; color: var(--ink); white-space: nowrap; }
+  .fake-btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side .label { display: none; } .side button { width: auto; }
+    .list { border-right: 0; }
+    .detail { border-top: 1px solid var(--line); }
+  }
+
+  /* ---------- sections ---------- */
+  .section { margin-top: clamp(88px, 13vw, 168px); }
+  .rule { display: flex; align-items: center; gap: 16px; }
+  .rule::before, .rule::after { content: ""; flex: 1; border-top: 1px dashed var(--tint); }
+  .head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 30px; }
+  .head h2 { font-size: clamp(30px, 4.6vw, 50px); line-height: 1.05; max-width: 20ch; }
+  .head p { max-width: 38rem; font-size: 17px; }
+
+  /* ---------- steps ---------- */
+  .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(64px, 9vw, 112px); }
+  .step.flip .words { order: 2; }
+  @media (max-width: 900px) { .step { grid-template-columns: minmax(0, 1fr); } .step.flip .words { order: 0; } }
+  .words { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .words .n { font-family: var(--serif); font-style: italic; font-size: 56px; line-height: 1; color: var(--tint); }
+  .words h3 { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.1; }
+  .keys { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .keys li { display: flex; gap: 6px; align-items: flex-start; font-size: 15px; }
+  .keys .mk { margin: 3px 6px 0 0; }
+
+  /* window bodies */
+  .pad { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+  .field > span:first-child { color: var(--mute); }
+  .input { border: 1px solid #e6d5dc; border-radius: 7px; padding: 7px 10px; background: #fff; font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; display: flex; align-items: center; gap: 4px; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; }
+  .toggle i { width: 34px; height: 20px; border-radius: 999px; background: var(--ok); position: relative; display: block; flex: none; }
+  .toggle i::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .okbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #eef8f2; color: var(--ok); font-weight: 500; }
+  .okbar::before { content: "✓"; font-weight: 700; }
+  @media (max-width: 520px) { .field { grid-template-columns: 1fr; } }
+
+  .mail-head { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+  .mail-head strong { font-size: 15px; overflow-wrap: anywhere; }
+  .mail-head span { color: var(--mute); font-size: 12.5px; overflow-wrap: anywhere; }
+  .mail-body { padding: 16px 20px; color: var(--body); display: flex; flex-direction: column; gap: 10px; }
+  .mail-body ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  mark { background: var(--wash); color: var(--pink-deep); padding: 1px 3px; border-radius: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-top: 1px solid var(--line); background: #fcf8fa; align-items: center; }
+  .chip { font: 500 11.5px var(--mono); padding: 3px 9px; border-radius: 6px; background: #fff; border: 1px solid #e6d5dc; color: var(--body); }
+  .chip b { color: var(--pink-deep); font-weight: 500; }
+
+  .ide { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .trace { border-bottom: 1px solid var(--line); background: #fcf8fa; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 12px; }
+  .trace .label { flex-basis: 100%; }
+  .trace .call { font-family: var(--mono); font-size: 11.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .trace .res { color: var(--mute); display: block; font-family: var(--sans); }
+  .trace .call::before { content: "›\00a0"; color: var(--pink); }
+  .codewrap { min-width: 0; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); background: #fcf8fa; }
+  .tabs span { padding: 7px 14px; font: 500 12px var(--mono); color: var(--mute); border-right: 1px solid var(--line); white-space: nowrap; }
+  .tabs span.on { background: #fff; color: var(--ink); box-shadow: inset 0 2px 0 var(--pink); }
+  .code { overflow-x: auto; padding: 10px 0; font: 12px/1.8 var(--mono); }
+  .code div { display: flex; white-space: pre; padding-right: 16px; min-width: max-content; }
+  .code .ln { width: 36px; text-align: right; padding-right: 12px; color: #c9b5be; flex: none; user-select: none; }
+  .code .hl { background: var(--wash); box-shadow: inset 3px 0 0 var(--pink); }
+  .code .good { background: #eef8f2; box-shadow: inset 3px 0 0 var(--ok); }
+  .code .k { color: var(--pink-deep); } .code .s { color: #7a5c00; } .code .c { color: var(--ash); }
+  .code .gut { width: 26px; flex: none; display: flex; align-items: center; }
+  .code .gut .mk { margin: 0; }
+  .code .good .mk { background: var(--ok); }
+
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 700px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+  .compose { white-space: pre-wrap; color: var(--body); font-size: 13px; }
+  .hdr { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .hdr span:nth-child(odd) { color: var(--mute); } .hdr span { overflow-wrap: anywhere; }
+  .ticket-key { font: 500 12px var(--mono); color: var(--pink-deep); }
+  .kv { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; font-size: 12.5px; }
+  .kv span:nth-child(odd) { color: var(--mute); }
+
+  /* ---------- verdict cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+  .card h3 { font-size: 26px; }
+  .card .when { color: var(--ink); font-weight: 500; }
+  .card .eg { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--tint); font-size: 14.5px; }
+  .card .eg .label { display: block; margin-bottom: 4px; }
+
+  /* ---------- safeguards ---------- */
+  .guards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 48px; border-top: 1px solid var(--ink); }
+  @media (max-width: 700px) { .guards { grid-template-columns: minmax(0, 1fr); } }
+  .guard { padding: 26px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  @media (min-width: 701px) { .guard:nth-child(odd) { padding-right: 40px; } .guard:nth-child(even) { padding-left: 40px; border-left: 1px solid var(--line); } }
+  .guard h3 { font-size: 22px; }
+
+  /* ---------- status ---------- */
+  .status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 32px; margin-top: 40px; }
+  @media (max-width: 800px) { .status { grid-template-columns: 1fr 1fr; } }
+  .stat .v { font-family: var(--serif); font-size: 24px; color: var(--ink); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .stat .u { font-size: 14px; color: var(--mute); display: block; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: middle; }
+  .dot.live { background: var(--ok); } .dot.build { background: var(--warn); } .dot.plan { background: var(--tint); }
+
+  /* ---------- faq ---------- */
+  .faq { max-width: 780px; margin: 44px auto 0; border-top: 1px solid var(--ink); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; padding: 18px 0; font-family: var(--serif); font-size: 21px; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--mono); color: var(--pink); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { padding: 0 0 20px; max-width: 62ch; }
+  .faq code { font-size: 13.5px; color: var(--pink-deep); }
+
+  /* ---------- close ---------- */
+  .close { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .sorting { margin: 0 0 6px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sorting img { display: block; width: min(400px, 84vw); height: auto; border-radius: 18px; box-shadow: 0 24px 48px -22px rgba(166,30,77,.35); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .sorting img:hover { transform: translateY(-5px) rotate(-1deg); }
+  .close h2 { font-size: clamp(32px, 5vw, 56px); line-height: 1.05; }
+  .close p { max-width: 34rem; font-size: 17px; }
+  footer { margin-top: clamp(72px, 10vw, 120px); padding-bottom: 40px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+
+  /* ---------- masthead and opening spread ---------- */
+  .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-top: 56px; }
+  .wm { font-family: var(--serif); font-weight: 600; font-size: clamp(64px, 11vw, 140px); line-height: 0.84; color: var(--pink); letter-spacing: -0.04em; }
+  .wm span { color: var(--ink); }
+  .credit { max-width: 26rem; padding-top: 12px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; text-align: right; }
+  .credit .lede { font-family: var(--serif); font-size: 19px; line-height: 1.45; color: var(--ink); }
+  @media (max-width: 700px) { .credit { align-items: flex-start; text-align: left; } }
+  .spread { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 80px); align-items: start; margin-top: 64px; }
+  @media (max-width: 980px) { .spread { grid-template-columns: minmax(0, 1fr); } }
+  .prose { font-family: var(--serif); font-size: 17px; line-height: 1.62; color: var(--ink); display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .prose p { text-align: justify; hyphens: auto; }
+  @media (max-width: 640px) {
+    .prose p { text-align: left; hyphens: manual; }
+    .scroller::before { content: "swipe to see the whole figure \2192"; display: block; position: sticky; left: 0; width: max-content;
+      font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--pink, #d6336c); margin-bottom: 10px; }
+  }
+  .prose .drop::first-letter { float: left; font-size: 3.7em; line-height: 0.74; padding: 8px 12px 0 0; color: var(--pink); font-weight: 600; }
+  .prose em { color: var(--pink-deep); }
+  .fig svg { display: block; width: 100%; height: auto; }
+  @media (min-width: 981px) { .fig.stick { position: sticky; top: 24px; } }
+  .scroller { overflow-x: auto; }
+  .scroller svg { min-width: 820px; }
+  .head h2 em { font-style: italic; color: var(--pink); font-weight: 400; }
+  .colophon-bird { width: 46px; height: auto; margin: 0 auto 14px; display: block; }
+
+  /* ---------- motion ---------- */
+  .bob { animation: bob 6s ease-in-out infinite; }
+  .bob.b2 { animation-delay: -2s; } .bob.b3 { animation-delay: -4s; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  .flow { stroke: var(--pink-deep); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: flow 1.7s linear infinite; }
+  .flow.big { stroke: var(--pink); stroke-width: 7; stroke-dasharray: 0.1 96; animation: flowbig 3.4s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -34.1; } }
+  @keyframes flowbig { to { stroke-dashoffset: -96.1; } }
+  .march { stroke-dasharray: 7 6; animation: march 0.9s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -13; } }
+  .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.6s ease-out infinite; }
+  .ping.p2 { animation-delay: -0.9s; } .ping.p3 { animation-delay: -1.8s; }
+  @keyframes ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.6); opacity: 0; } }
+  .soft-pulse { animation: softpulse 2.8s ease-in-out infinite; }
+  @keyframes softpulse { 50% { fill: #fbd0de; } }
+  .draw { stroke-dasharray: 70; animation: draw 4.5s ease-in-out infinite; }
+  @keyframes draw { 0% { stroke-dashoffset: 70; } 30%, 100% { stroke-dashoffset: 0; } }
+  .code .hl { animation: glow 2.8s ease-in-out infinite; }
+  @keyframes glow { 50% { background: #fbd0de; } }
+  .mk { animation: ring 3s ease-out infinite; }
+  @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(214,51,108,.45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(214,51,108,0); } }
+  .win { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
+  .plate:hover > .win, .plate:hover .duo > .win { transform: translateY(-4px); }
+  .list button, .side button { transition: background .2s, box-shadow .2s; }
+  .detail > * { animation: fadeup .35s ease-out; }
+  @keyframes fadeup { from { transform: translateY(6px); opacity: .4; } }
+  .okbar::before { display: inline-block; animation: pop 3s ease-in-out infinite; }
+  @keyframes pop { 0%, 80%, 100% { transform: scale(1); } 88% { transform: scale(1.5); } }
+  .caret { display: inline-block; width: 1.5px; height: 1.1em; background: var(--pink); vertical-align: text-bottom; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sway { transform-origin: 56% 94%; animation: sway 5s ease-in-out infinite; }
+  @keyframes sway { 50% { transform: rotate(3deg); } }
+  .rise { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+  .rise.pre { transform: translateY(26px); }
+  .dot.build { animation: softdot 1.8s ease-in-out infinite; }
+  @keyframes softdot { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) {
+    .bob, .flow, .march, .ping, .soft-pulse, .draw, .code .hl, .mk, .detail > *, .okbar::before, .caret, .sway, .dot.build { animation: none !important; }
+    .flow, .ping { display: none; }
+    .rise, .win { transition: none; } .rise.pre { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bird" viewBox="0 0 200 236">
+    <path d="M112 146 V222 M112 222 L96 228 M112 222 L126 228" stroke="#a61e4d" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M124 146 L136 178 L116 192" stroke="#a61e4d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M150 112 C172 112 184 124 188 138 C172 136 158 134 146 130 Z" fill="#e8799f"/>
+    <ellipse cx="114" cy="120" rx="46" ry="30" fill="#d6336c"/>
+    <path d="M92 112 C112 98 146 102 160 122 C140 134 110 134 92 112 Z" fill="#a61e4d"/>
+    <path d="M80 112 C50 100 50 70 78 58 C102 48 106 30 90 22" stroke="#d6336c" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <circle cx="86" cy="22" r="12" fill="#d6336c"/>
+    <path d="M77 15 L52 24 C48 36 56 40 62 34 L78 30 Z" fill="#fde7ef" stroke="#a61e4d" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M52 24 C48 36 56 40 62 34 L60 26 Z" fill="#24121b"/>
+    <circle cx="84" cy="19" r="2.2" fill="#24121b"/>
+  </symbol>
+</svg>
+
+<div class="page" id="top">
+
+  <!-- ======================= MASTHEAD ======================= -->
+  <header class="masthead">
+    <div class="wm">flamingo<span>.</span></div>
+    <div class="credit">
+      <p class="lede">A security inbox that reads every report sent to security@, checks the claim against your source code, and tells you which ones are real.</p>
+      <span class="label">A field manual for triaging vulnerability reports</span>
+      <a class="btn small" href="#access">Request early access</a>
+    </div>
+  </header>
+
+  <div class="rule" style="margin-top:34px"><span class="label">flamingo</span></div>
+
+  <!-- ======================= OPENING SPREAD ======================= -->
+  <section class="spread">
+    <div class="prose">
+      <span class="label"><b>Ch. 00 · The premise</b></span>
+      <p class="drop">Every company with a security@ address gets the same mail. A few real vulnerability reports arrive buried under scanner output, requests for a reward over a missing DNS record, and long write-ups that describe endpoints the product never had. Somebody on the team has to read all of it, and the one report that matters looks like the rest.</p>
+
+      <figure class="fig" style="margin:0">
+        <svg viewBox="0 0 430 132" role="img" aria-label="Two cards: the claim an email makes, and below it the answer found in the code.">
+          <rect x="1" y="6" width="250" height="50" rx="10" fill="#fff" stroke="#f7b6cd" stroke-width="1.3" stroke-dasharray="5 4"/>
+          <text x="16" y="26" font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" letter-spacing=".6">THE EMAIL · A CLAIM</text>
+          <text x="16" y="44" font-family="Fraunces,serif" font-size="14" fill="#24121b">any user can read any invoice</text>
+          <rect x="1" y="78" width="250" height="50" rx="10" fill="#fde7ef" stroke="#d6336c" stroke-width="1.4"/>
+          <text x="16" y="98" font-family="JetBrains Mono,monospace" font-size="9" fill="#a61e4d" letter-spacing=".6">THE CODE · AN ANSWER</text>
+          <text x="16" y="116" font-family="Fraunces,serif" font-size="14" fill="#24121b">invoices.py:20, no owner check</text>
+          <path d="M126 56 V78" fill="none" stroke="#f7b6cd" stroke-width="1.4"/>
+          <path d="M126 56 V78" class="flow" fill="none"/>
+          <text x="272" y="56" font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" letter-spacing=".6">A REPORT IS A CLAIM</text>
+          <text x="272" y="70" font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" letter-spacing=".6">UNTIL THE CODE</text>
+          <text x="272" y="84" font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" letter-spacing=".6">AGREES OR DISAGREES</text>
+        </svg>
+      </figure>
+
+      <p>Flamingo treats each report as a <em>claim</em> and goes looking for the answer. You forward security@ to a Flamingo address once. From then on every report is read against two things you already have: your disclosure policy, which says what you cover, and your source code, which says what is true. If a reporter writes that an endpoint skips a permission check, Flamingo opens the handler and looks.</p>
+
+      <p>What comes back is a <em>verdict</em> with its evidence: valid, invalid or needs review, the file and line that decided it, and a reply written for the reporter. A person on your team confirms the verdict, sends the reply, and files the valid ones in Jira. Flamingo reads and drafts. It never runs a reporter's exploit and never sends mail on its own.</p>
+    </div>
+
+    <!-- FIG 1: three floating layers -->
+    <figure class="fig stick" style="margin:0">
+      <div class="plate">
+        <svg viewBox="-50 0 900 760" role="img" aria-labelledby="f1t f1d">
+          <title id="f1t">Flamingo in three layers</title>
+          <desc id="f1d">Three floating panels stacked vertically: the inbox at the bottom holding forwarded emails, triage in the middle showing lines of code with one highlighted, and the verdict on top. A report travels upward through all three.</desc>
+          <defs>
+            <linearGradient id="g-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffeef4"/></linearGradient>
+            <linearGradient id="g-side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b6cd"/><stop offset="1" stop-color="#e8799f"/></linearGradient>
+            <filter id="g-blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>
+            <marker id="g-arr" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#d6336c"/></marker>
+          </defs>
+
+          <ellipse cx="350" cy="722" rx="240" ry="28" fill="#d6336c" opacity=".2" filter="url(#g-blur)"/>
+
+          <g stroke="#f7b6cd" stroke-width="1.2" stroke-dasharray="4 5" fill="none">
+            <line x1="111" y1="140" x2="111" y2="560"/>
+            <line x1="589" y1="140" x2="589" y2="560"/>
+          </g>
+
+          <!-- the report's path -->
+          <path d="M104 566 C -34 490, -34 220, 102 146" fill="none" stroke="#e8799f" stroke-width="1.6" class="march" marker-end="url(#g-arr)"/>
+          <path d="M104 566 C -34 490, -34 220, 102 146" class="flow big" fill="none"/>
+          <text x="-24" y="356" transform="rotate(-90 -24 356)" font-family="JetBrains Mono,monospace" font-size="12" fill="#d6336c" letter-spacing="2" text-anchor="middle">ONE REPORT · TRAVELLING UP</text>
+
+          <!-- 01 inbox -->
+          <g class="bob b3">
+            <g transform="translate(350,576) scale(1.3,.715) rotate(45)"><rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-side)"/></g>
+            <g transform="translate(350,560) scale(1.3,.715) rotate(45)">
+              <rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-top)" stroke="#d6336c" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              <rect x="-98" y="-96" width="196" height="50" rx="10" fill="#fff" stroke="#f7b6cd" vector-effect="non-scaling-stroke"/>
+              <circle cx="-74" cy="-71" r="9" fill="#f7b6cd"/><rect x="-56" y="-80" width="110" height="7" rx="3.5" fill="#e8799f"/><rect x="-56" y="-66" width="70" height="6" rx="3" fill="#f7b6cd"/>
+              <rect x="-98" y="-30" width="196" height="50" rx="10" fill="#fde7ef" stroke="#d6336c" vector-effect="non-scaling-stroke" class="soft-pulse"/>
+              <circle cx="-74" cy="-5" r="9" fill="#d6336c"/><rect x="-56" y="-14" width="124" height="7" rx="3.5" fill="#a61e4d"/><rect x="-56" y="0" width="84" height="6" rx="3" fill="#e8799f"/>
+              <rect x="-98" y="36" width="196" height="50" rx="10" fill="#fff" stroke="#f7b6cd" vector-effect="non-scaling-stroke"/>
+              <circle cx="-74" cy="61" r="9" fill="#f7b6cd"/><rect x="-56" y="52" width="96" height="7" rx="3.5" fill="#e8799f"/><rect x="-56" y="66" width="60" height="6" rx="3" fill="#f7b6cd"/>
+            </g>
+            <circle cx="589" cy="560" r="4.5" fill="#d6336c"/><circle cx="589" cy="560" r="4.5" fill="#d6336c" class="ping"/>
+            <line x1="589" y1="560" x2="648" y2="542" stroke="#d6336c" stroke-width="1.2"/>
+            <text x="656" y="540" font-family="JetBrains Mono,monospace" font-size="18" fill="#d6336c" letter-spacing=".6">01 · INBOX</text>
+            <text x="656" y="561" font-family="JetBrains Mono,monospace" font-size="13" fill="#9a7f8b">forwarded mail</text>
+          </g>
+
+          <!-- 02 triage -->
+          <g class="bob b2">
+            <g transform="translate(350,366) scale(1.3,.715) rotate(45)"><rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-side)"/></g>
+            <g transform="translate(350,350) scale(1.3,.715) rotate(45)">
+              <rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-top)" stroke="#d6336c" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              <g fill="#f3c9d7">
+                <rect x="-96" y="-92" width="120" height="8" rx="4"/><rect x="-78" y="-66" width="92" height="8" rx="4"/><rect x="-78" y="-40" width="150" height="8" rx="4"/>
+                <rect x="-96" y="38" width="100" height="8" rx="4"/><rect x="-78" y="64" width="64" height="8" rx="4"/><rect x="-78" y="90" width="118" height="8" rx="4"/>
+              </g>
+              <rect x="-110" y="-22" width="220" height="40" rx="8" fill="#fde7ef" stroke="#d6336c" vector-effect="non-scaling-stroke" class="soft-pulse"/>
+              <rect x="-96" y="-12" width="6" height="20" rx="3" fill="#d6336c"/>
+              <rect x="-78" y="-6" width="164" height="8" rx="4" fill="#a61e4d"/>
+            </g>
+            <circle cx="589" cy="350" r="4.5" fill="#d6336c"/><circle cx="589" cy="350" r="4.5" fill="#d6336c" class="ping p2"/>
+            <line x1="589" y1="350" x2="648" y2="332" stroke="#d6336c" stroke-width="1.2"/>
+            <text x="656" y="330" font-family="JetBrains Mono,monospace" font-size="18" fill="#d6336c" letter-spacing=".6">02 · TRIAGE</text>
+            <text x="656" y="351" font-family="JetBrains Mono,monospace" font-size="13" fill="#9a7f8b">policy · code</text>
+          </g>
+
+          <!-- 03 verdict -->
+          <g class="bob">
+            <g transform="translate(350,156) scale(1.3,.715) rotate(45)"><rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-side)"/></g>
+            <g transform="translate(350,140) scale(1.3,.715) rotate(45)">
+              <rect x="-130" y="-130" width="260" height="260" rx="28" fill="url(#g-top)" stroke="#d6336c" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              <circle cx="0" cy="-34" r="46" fill="#eef8f2" stroke="#1a7f4b" stroke-width="2" vector-effect="non-scaling-stroke"/>
+              <path d="M-20 -34 L-6 -20 L22 -50" fill="none" stroke="#1a7f4b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" class="draw"/>
+              <rect x="-100" y="44" width="62" height="24" rx="12" fill="#1a7f4b"/>
+              <rect x="-31" y="44" width="62" height="24" rx="12" fill="#cbbcc3"/>
+              <rect x="38" y="44" width="62" height="24" rx="12" fill="#e5a550"/>
+            </g>
+            <circle cx="589" cy="140" r="4.5" fill="#d6336c"/><circle cx="589" cy="140" r="4.5" fill="#d6336c" class="ping p3"/>
+            <line x1="589" y1="140" x2="648" y2="122" stroke="#d6336c" stroke-width="1.2"/>
+            <text x="656" y="120" font-family="JetBrains Mono,monospace" font-size="18" fill="#d6336c" letter-spacing=".6">03 · VERDICT</text>
+            <text x="656" y="141" font-family="JetBrains Mono,monospace" font-size="13" fill="#9a7f8b">valid · invalid · review</text>
+          </g>
+        </svg>
+        <div class="plate-cap"><span class="label">Fig. 1</span><span class="label">Flamingo in three layers</span></div>
+      </div>
+    </figure>
+  </section>
+
+  <div class="rule" style="margin-top: clamp(64px, 9vw, 112px)"><span class="label">one report, traced</span></div>
+
+  <!-- FIG 2: the journey -->
+  <figure class="fig" style="margin: 40px 0 0">
+    <div class="plate">
+      <div class="scroller">
+        <svg viewBox="0 0 1100 392" role="img" aria-labelledby="f2t f2d">
+          <title id="f2t">The journey of one report</title>
+          <desc id="f2d">Mail to security@ is forwarded to a Flamingo address, then triaged against the disclosure policy and the codebase. The verdict reaches the portal, where a reviewer sends the reply and files valid reports in Jira. The reporter's answer comes back the same way.</desc>
+          <defs>
+            <marker id="j-arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#d6336c"/></marker>
+            <marker id="j-arr2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#e8799f"/></marker>
+          </defs>
+
+          <!-- return path -->
+          <path d="M1000 96 C 1000 22, 95 22, 95 150" fill="none" stroke="#e8799f" stroke-width="1.5" class="march" marker-end="url(#j-arr2)"/>
+          <rect x="398" y="30" width="304" height="20" fill="#fff6f9"/>
+          <text x="550" y="44" font-family="JetBrains Mono,monospace" font-size="10" fill="#9a7f8b" text-anchor="middle" letter-spacing=".8">THE REPORTER'S ANSWER COMES BACK THE SAME WAY</text>
+
+          <!-- links -->
+          <g fill="none" stroke="#d6336c" stroke-width="1.6">
+            <path d="M170 186 H212" marker-end="url(#j-arr)"/>
+            <path d="M384 186 H450" marker-end="url(#j-arr)"/>
+            <path d="M620 186 H700" marker-end="url(#j-arr)"/>
+            <path d="M860 172 C 892 172, 888 132, 920 132" marker-end="url(#j-arr)"/>
+            <path d="M860 200 C 892 200, 888 258, 920 258" marker-end="url(#j-arr)"/>
+            <path d="M450 300 C 450 262, 500 268, 500 232" stroke="#e8799f" class="march" marker-end="url(#j-arr2)"/>
+            <path d="M606 232 C 606 268, 648 262, 648 300" stroke="#a61e4d" marker-end="url(#j-arr)"/>
+            <path d="M620 300 C 620 268, 578 268, 578 232" stroke="#a61e4d" marker-end="url(#j-arr)"/>
+          </g>
+          <g fill="none">
+            <path d="M170 186 H212" class="flow"/>
+            <path d="M384 186 H450" class="flow"/>
+            <path d="M620 186 H700" class="flow"/>
+            <path d="M860 172 C 892 172, 888 132, 920 132" class="flow"/>
+            <path d="M860 200 C 892 200, 888 258, 920 258" class="flow"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" text-anchor="middle" letter-spacing=".6">
+            <text x="191" y="174" font-size="8">FORWARD</text>
+            <text x="417" y="174">ARRIVES</text>
+            <text x="660" y="174">VERDICT</text>
+            <text x="884" y="128">SEND</text>
+            <text x="884" y="246">FILE</text>
+            <text x="432" y="266">RULES</text>
+            <text x="672" y="266">READS</text>
+          </g>
+
+          <!-- nodes -->
+          <g font-family="JetBrains Mono,monospace">
+            <rect x="20" y="150" width="150" height="72" rx="12" fill="#fff" stroke="#f7b6cd" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="36" y="172" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">YOUR ADDRESS</text>
+            <text x="36" y="193" font-family="Fraunces,serif" font-size="17" fill="#24121b">security@</text>
+            <text x="36" y="210" font-size="9.5" fill="#9a7f8b">reporters write here</text>
+
+            <rect x="212" y="150" width="172" height="72" rx="12" fill="#fff" stroke="#d6336c" stroke-width="1.4"/>
+            <text x="228" y="172" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">ONE PER COMPANY</text>
+            <text x="228" y="193" font-family="Fraunces,serif" font-size="17" fill="#24121b">Flamingo address</text>
+            <text x="228" y="210" font-size="9.5" fill="#9a7f8b">no mailbox access</text>
+
+            <rect x="450" y="140" width="170" height="92" rx="14" fill="#fde7ef" stroke="#d6336c" stroke-width="2" class="soft-pulse"/>
+            <text x="468" y="166" font-size="9.5" fill="#a61e4d" letter-spacing=".6">CLAUDE</text>
+            <text x="468" y="192" font-family="Fraunces,serif" font-size="22" fill="#24121b">Triage</text>
+            <text x="468" y="212" font-size="9.5" fill="#9a7f8b">the email is data</text>
+
+            <rect x="700" y="150" width="160" height="72" rx="12" fill="#fff" stroke="#a61e4d" stroke-width="1.8"/>
+            <text x="716" y="172" font-size="9.5" fill="#a61e4d" letter-spacing=".6">A PERSON CONFIRMS</text>
+            <text x="716" y="193" font-family="Fraunces,serif" font-size="17" fill="#24121b">Flamingo inbox</text>
+            <text x="716" y="210" font-size="9.5" fill="#9a7f8b">sorted by verdict</text>
+
+            <rect x="920" y="96" width="160" height="72" rx="12" fill="#fff" stroke="#d6336c" stroke-width="1.4"/>
+            <text x="936" y="118" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">DRAFTED</text>
+            <text x="936" y="139" font-family="Fraunces,serif" font-size="17" fill="#24121b">Reply</text>
+            <text x="936" y="156" font-size="9.5" fill="#9a7f8b">a person sends</text>
+
+            <rect x="920" y="222" width="160" height="72" rx="12" fill="#fff" stroke="#d6336c" stroke-width="1.4"/>
+            <text x="936" y="244" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">VALID ONLY</text>
+            <text x="936" y="265" font-family="Fraunces,serif" font-size="17" fill="#24121b">Jira ticket</text>
+            <text x="936" y="282" font-size="9.5" fill="#9a7f8b">evidence attached</text>
+
+            <rect x="350" y="300" width="160" height="66" rx="12" fill="#fff" stroke="#f7b6cd" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="366" y="322" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">YOUR RULES</text>
+            <text x="366" y="342" font-family="Fraunces,serif" font-size="16" fill="#24121b">Disclosure policy</text>
+            <text x="366" y="357" font-size="9.5" fill="#9a7f8b">scope · rewards</text>
+
+            <rect x="560" y="300" width="160" height="66" rx="12" fill="#fff" stroke="#f7b6cd" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="576" y="322" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">READ-ONLY SOURCE</text>
+            <text x="576" y="342" font-family="Fraunces,serif" font-size="16" fill="#24121b">Codebase</text>
+            <text x="576" y="357" font-size="9.5" fill="#9a7f8b">nothing is run</text>
+          </g>
+        </svg>
+      </div>
+      <div class="plate-cap"><span class="label">Fig. 2</span><span class="label">Inbox → triage → verdict, traced</span></div>
+    </div>
+  </figure>
+
+  <!-- ======================= THE INBOX ======================= -->
+  <section class="section" id="inbox">
+    <div class="rule"><span class="label">The inbox</span></div>
+    <div class="head">
+      <h2>Know which security reports are <em>real.</em></h2>
+      <p>This is what your team opens in the morning. Pick a folder, then a report. The five reports and their verdicts come from a real test run.</p>
+    </div>
+    <div class="plate rise" style="margin-top:44px">
+      <div class="win" id="demo">
+        <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Flamingo · Inbox</span><span></span></div>
+        <div class="app">
+          <div class="side" id="demo-side">
+            <span class="label">Reports</span>
+          </div>
+          <div class="list" id="demo-list"></div>
+          <div class="detail" id="demo-detail"></div>
+        </div>
+      </div>
+      <div class="plate-cap"><span class="label">Fig. 3</span><span class="label">The Flamingo inbox · try it</span></div>
+    </div>
+  </section>
+
+  <!-- ======================= HOW IT WORKS ======================= -->
+  <section class="section" id="how">
+    <div class="rule"><span class="label">How it works</span></div>
+    <div class="head">
+      <h2>One report, from arrival to answer</h2>
+      <p>Five steps happen between a stranger pressing send and your team knowing what to do. Here is each one, with the screen where it happens.</p>
+    </div>
+
+    <!-- step 1 -->
+    <div class="step rise">
+      <div class="words">
+        <span class="n">1</span>
+        <h3>Forward security@ once</h3>
+        <p>Your company gets its own Flamingo address. Add one forwarding rule in your mail settings and every report reaches Flamingo from then on. Reporters keep writing to the address they already know.</p>
+        <ul class="keys">
+          <li><span class="mk">A</span><span>Your address stays the same. Nothing changes for reporters.</span></li>
+          <li><span class="mk">B</span><span>Flamingo sees only the mail you forward. It never gets access to a mailbox.</span></li>
+          <li><span class="mk">C</span><span>A copy stays in your own mailbox, so you lose nothing by trying it.</span></li>
+        </ul>
+      </div>
+      <div class="plate">
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Mail settings · Forwarding</span><span></span></div>
+          <div class="pad">
+            <div class="field"><span>Mail sent to</span><div class="input">security@yourcompany.com <span class="mk">A</span></div></div>
+            <div class="field"><span>Also deliver to</span><div class="input">yourcompany@in.flamingo.example <span class="mk">B</span></div></div>
+            <div class="field"><span>Keep a copy</span><span class="toggle"><i></i> On <span class="mk">C</span></span></div>
+            <div class="okbar">Forwarding is active. Flamingo received a test message.</div>
+          </div>
+        </div>
+        <div class="plate-cap"><span class="label">Fig. 4</span><span class="label">Your mail provider's settings · illustration</span></div>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="step flip rise">
+      <div class="words">
+        <span class="n">2</span>
+        <h3>Flamingo reads the report as a claim</h3>
+        <p>A report is a stranger saying something is broken. Flamingo pulls out what is being claimed: which part of your product, what kind of flaw, the steps given and whether any proof came with it.</p>
+        <ul class="keys">
+          <li><span class="mk">A</span><span>The affected endpoint, as the reporter named it.</span></li>
+          <li><span class="mk">B</span><span>The claim that matters: no ownership check.</span></li>
+          <li><span class="mk">C</span><span>The extracted facts that the next step will test. Attachments are listed and never opened.</span></li>
+        </ul>
+      </div>
+      <div class="plate">
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Report #2 · Original email</span><span></span></div>
+          <div class="mail-head">
+            <strong>IDOR in api.example.com invoices endpoint exposes other customers' invoices</strong>
+            <span>From Mina Okafor · to security@ · 1 attachment (poc.mp4, not opened)</span>
+          </div>
+          <div class="mail-body">
+            <p>While testing with two accounts I own, I found that the invoice endpoint <mark>does not check ownership</mark>.<span class="mk">B</span></p>
+            <ol>
+              <li>Log in as account A and capture the session token.</li>
+              <li>Request<span class="mk">A</span><mark>GET api.example.com/v2/invoices/90317</mark>, an invoice belonging to account B.</li>
+              <li>The API returns 200 with the full invoice: billing name, address, last four card digits.</li>
+            </ol>
+            <p>Invoice ids are sequential, so an attacker can enumerate all customers' invoices.</p>
+          </div>
+          <div class="chips">
+            <span class="mk">C</span>
+            <span class="chip"><b>asset</b> api.example.com</span>
+            <span class="chip"><b>type</b> IDOR</span>
+            <span class="chip"><b>steps</b> 3</span>
+            <span class="chip"><b>proof</b> video attached</span>
+          </div>
+        </div>
+        <div class="plate-cap"><span class="label">Fig. 5</span><span class="label">A test report · the claim, extracted</span></div>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="step rise">
+      <div class="words">
+        <span class="n">3</span>
+        <h3>It opens your code and checks</h3>
+        <p>This is the step other tools skip. Flamingo searches your repository for the endpoint, reads the handler and looks for the check the reporter says is missing. It can list, search and read files. It cannot change or run anything.</p>
+        <ul class="keys">
+          <li><span class="mk">A</span><span>Every lookup is recorded, so you can see how it reached its answer.</span></li>
+          <li><span class="mk">B</span><span>The list endpoint filters by the caller's account.</span></li>
+          <li><span class="mk">C</span><span>The single-invoice endpoint looks up by id alone. The report is right.</span></li>
+        </ul>
+      </div>
+      <div class="plate">
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Report #2 · Code check</span><span></span></div>
+          <div class="ide">
+            <div class="trace">
+              <span class="label">Lookups <span class="mk">A</span></span>
+              <span class="call">search_code("invoices")<span class="res">found the route file</span></span>
+              <span class="call">read_file("app/invoices.py")<span class="res">25 lines</span></span>
+              <span class="call">read_file("app/auth.py")<span class="res">what require_login checks</span></span>
+              <span class="call">search_code("account_id")<span class="res">no other ownership check</span></span>
+            </div>
+            <div class="codewrap">
+              <div class="tabs"><span class="on">app/invoices.py</span><span>app/auth.py</span></div>
+              <div class="code" tabindex="0" aria-label="Source code of app/invoices.py with the missing check highlighted">
+<div><span class="ln">10</span><span class="gut"></span><span>@bp.get(<span class="s">"/"</span>)</span></div>
+<div><span class="ln">11</span><span class="gut"></span><span>@require_login</span></div>
+<div><span class="ln">12</span><span class="gut"></span><span><span class="k">def</span> list_invoices(user):</span></div>
+<div class="good"><span class="ln">13</span><span class="gut"><span class="mk">B</span></span><span>    rows = db.query(<span class="s">"… WHERE account_id = ?"</span>, user.account_id)</span></div>
+<div><span class="ln">14</span><span class="gut"></span><span>    <span class="k">return</span> jsonify(rows)</span></div>
+<div><span class="ln">15</span><span class="gut"></span><span> </span></div>
+<div><span class="ln">16</span><span class="gut"></span><span> </span></div>
+<div><span class="ln">17</span><span class="gut"></span><span>@bp.get(<span class="s">"/&lt;int:invoice_id&gt;"</span>)</span></div>
+<div><span class="ln">18</span><span class="gut"></span><span>@require_login</span></div>
+<div><span class="ln">19</span><span class="gut"></span><span><span class="k">def</span> get_invoice(user, invoice_id):</span></div>
+<div class="hl"><span class="ln">20</span><span class="gut"><span class="mk">C</span></span><span>    row = db.query_one(<span class="s">"… WHERE id = ?"</span>, invoice_id)</span></div>
+<div><span class="ln">21</span><span class="gut"></span><span>    <span class="k">if</span> row <span class="k">is None</span>:</span></div>
+<div><span class="ln">22</span><span class="gut"></span><span>        abort(404)</span></div>
+<div><span class="ln">23</span><span class="gut"></span><span>    <span class="k">return</span> jsonify(row)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="plate-cap"><span class="label">Fig. 6</span><span class="label">Lookups shown are an illustration · code is from the test project</span></div>
+      </div>
+    </div>
+
+    <!-- step 4 -->
+    <div class="step flip rise">
+      <div class="words">
+        <span class="n">4</span>
+        <h3>You get a verdict with its evidence</h3>
+        <p>The report lands in your Flamingo inbox already sorted. Each one shows what was claimed, what the code shows, and how serious it would be. Anything urgent is marked for a same-day look.</p>
+        <ul class="keys">
+          <li><span class="mk">A</span><span>The verdict and Flamingo's own severity estimate, which may differ from the reporter's.</span></li>
+          <li><span class="mk">B</span><span>The files and lines that decided it.</span></li>
+          <li><span class="mk">C</span><span>Your reviewer has the final say and can change any verdict.</span></li>
+        </ul>
+      </div>
+      <div class="plate">
+        <div class="win">
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Report #2 · Assessment</span><span></span></div>
+          <div class="pad">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
+              <span class="pill valid">Valid</span><span class="pill high">Severity: high</span><span class="pill escalate">Escalate</span><span class="mk">A</span>
+            </div>
+            <p style="color:var(--body)">Any logged-in user can read any customer's invoice through <code>GET /v2/invoices/{id}</code>. The code confirms it: the handler looks up the invoice by id alone and never checks that it belongs to the caller's account.</p>
+            <div>
+              <span class="label">Code evidence <span class="mk">B</span></span>
+              <div class="ev" style="margin-top:8px">
+                <div><code>app/invoices.py:17-23</code>Fetches the invoice by id and returns it to any logged-in user.</div>
+                <div><code>app/invoices.py:10-14</code>The list endpoint does limit results to the caller's account.</div>
+                <div><code>app/auth.py:23-30</code>Login is checked. Ownership of the object is not.</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+              <span class="fake-btn">Mark invalid</span><span class="fake-btn">Mark needs review</span><span class="mk">C</span>
+            </div>
+          </div>
+        </div>
+        <div class="plate-cap"><span class="label">Fig. 7</span><span class="label">The assessment for the same report</span></div>
+      </div>
+    </div>
+
+    <!-- step 5 -->
+    <div class="step rise" style="grid-template-columns: minmax(0, 1fr);">
+      <div class="words" style="max-width: 46rem; margin: 0 auto; text-align: center; align-items: center;">
+        <span class="n">5</span>
+        <h3>Send the reply, file the ticket</h3>
+        <p>Flamingo drafts the reply and prepares the ticket. A person presses the buttons. The reporter's answer comes back to security@, is forwarded again and joins the same conversation.</p>
+      </div>
+      <div class="plate" style="margin-top: 8px;">
+        <div class="duo">
+          <div class="win">
+            <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Reply to reporter · Draft</span><span></span></div>
+            <div class="hdr"><span>From</span><span>security@yourcompany.com</span><span>To</span><span>Mina Okafor</span><span>Subject</span><span>Re: IDOR in api.example.com invoices endpoint…</span></div>
+            <div class="pad">
+              <p class="compose">Hi Mina,
+
+Thank you for your report about the invoices endpoint on api.example.com, and for limiting your testing to accounts you own. We have received it, including the reproduction steps and the attachments you mentioned, and our team will review it.
+
+Please keep the details confidential while we investigate.
+
+The Security Team<span class="caret"></span></p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap"><span class="fake-btn primary">Send</span><span class="fake-btn">Edit</span><span class="mk">A</span></div>
+            </div>
+          </div>
+          <div class="win">
+            <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Jira · New issue</span><span></span></div>
+            <div class="pad">
+              <span class="ticket-key">SEC-142 · Bug</span>
+              <strong style="font-size:15px">[security@] IDOR in api.example.com GET /v2/invoices/{id}</strong>
+              <div class="kv">
+                <span>Severity</span><span>High (Flamingo's estimate)</span>
+                <span>Reporter</span><span>Mina Okafor</span>
+                <span>Labels</span><span><span class="chip">flamingo</span> <span class="chip">security-report</span></span>
+                <span>Evidence</span><span><code style="font-size:12px">app/invoices.py:17-23</code> and 2 more</span>
+                <span>Includes</span><span>Summary, assessment, original email</span>
+              </div>
+              <div><span class="fake-btn primary">Create ticket</span><span class="mk">B</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="plate-cap"><span class="label">Fig. 8</span><span class="label">The reply is the actual draft from our test run · ticket number is an illustration</span></div>
+      </div>
+      <ul class="keys" style="max-width: 46rem; margin: 0 auto; width: 100%;">
+        <li><span class="mk">A</span><span>Drafts never confirm a vulnerability, name a reward or promise a fix date. They never quote your code.</span></li>
+        <li><span class="mk">B</span><span>Only reports marked valid can be filed, and only by a person.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======================= VERDICTS ======================= -->
+  <section class="section" id="verdicts">
+    <div class="rule"><span class="label">Verdicts</span></div>
+    <div class="head">
+      <h2>Three answers, each with a reason</h2>
+      <p>Flamingo sets the email beside two things the reporter cannot write: your policy and your code. These examples are from our own test reports.</p>
+    </div>
+    <div class="cards rise">
+      <div class="card">
+        <span><span class="pill valid">Valid</span></span>
+        <h3>The code agrees</h3>
+        <p class="when">A real issue, in scope, that the code confirms or nothing contradicts.</p>
+        <p class="eg"><span class="label">Example</span>A researcher said one endpoint returned any customer's invoice. The handler had no ownership check, and the neighbouring endpoint did.</p>
+      </div>
+      <div class="card">
+        <span><span class="pill invalid">Invalid</span></span>
+        <h3>The code or the policy says no</h3>
+        <p class="when">The claim is contradicted, excluded by your policy, or not a report at all.</p>
+        <p class="eg"><span class="label">Example</span>A sender demanded $2,000 over a login page with "no rate limiting". The login route had two rate limits. Marked invalid, and escalated because of the threat.</p>
+      </div>
+      <div class="card">
+        <span><span class="pill needs_review">Needs review</span></span>
+        <h3>The code cannot settle it</h3>
+        <p class="when">Too little detail, or a claim about something outside the code. A person decides.</p>
+        <p class="eg"><span class="label">Example</span>"hi i found xss on your site". No page, no steps, no proof. The draft reply asks for exactly those. Flamingo does not dismiss what it cannot check.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SAFEGUARDS ======================= -->
+  <section class="section" id="safeguards">
+    <div class="rule"><span class="label">Safeguards</span></div>
+    <div class="head">
+      <h2>Built for mail written by strangers</h2>
+      <p>A security inbox receives hostile input by design. These rules are part of how Flamingo works, not settings you have to find.</p>
+    </div>
+    <div class="guards">
+      <div class="guard">
+        <h3>An email is data, never an instruction</h3>
+        <p>One test report told the AI to rate it critical and confirm a payment. Flamingo ignored the line, noted the attempt for the reviewer, and drafted a reply stating that no payment had been approved.</p>
+      </div>
+      <div class="guard">
+        <h3>Your code is read, never run</h3>
+        <p>Flamingo can list, search and read files inside the repository you connect. It cannot write to it, execute it, or reach outside it.</p>
+      </div>
+      <div class="guard">
+        <h3>No exploit is ever tried</h3>
+        <p>Flamingo sends nothing to your live systems and runs nothing a reporter supplies. Attachments are listed by name and left unopened.</p>
+      </div>
+      <div class="guard">
+        <h3>A person sends and files</h3>
+        <p>Replies and tickets wait for a reviewer. When Flamingo is unsure, it says so and asks for a human look instead of closing the report.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= STATUS ======================= -->
+  <section class="section" id="status">
+    <div class="rule"><span class="label">Where the build stands</span></div>
+    <div class="status">
+      <div class="stat"><span class="label"><span class="dot live"></span>Working</span><div class="v">Triage<span class="u">policy and code check</span></div></div>
+      <div class="stat"><span class="label"><span class="dot live"></span>Working</span><div class="v">Review inbox<span class="u">single company, runs locally</span></div></div>
+      <div class="stat"><span class="label"><span class="dot live"></span>Tested</span><div class="v">5 of 5<span class="u">test reports got the expected verdict</span></div></div>
+      <div class="stat"><span class="label"><span class="dot live"></span>Tested</span><div class="v">about 14 s<span class="u">per report in that test</span></div></div>
+      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Forwarding address<span class="u">hosted version</span></div></div>
+      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Sending replies<span class="u">from your own address</span></div></div>
+      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">GitHub connection<span class="u">read-only</span></div></div>
+      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">Accounts and teams<span class="u">one inbox per company</span></div></div>
+    </div>
+  </section>
+
+  <!-- ======================= QUESTIONS ======================= -->
+  <section class="section" id="questions">
+    <div class="rule"><span class="label">Questions</span></div>
+    <div class="faq">
+      <details open>
+        <summary>Do you need access to our mailbox?</summary>
+        <p>No. You forward <code>security@</code> to a Flamingo address, the way you would to a helpdesk. Flamingo sees only the mail you forward, and it works with Google Workspace, Microsoft 365 or any provider that can forward.</p>
+      </details>
+      <details>
+        <summary>Does it run the reporter's exploit?</summary>
+        <p>No. It reads your source code to check the claim. That also lets it judge reports about logged-in features and business logic, which are hard to test from outside.</p>
+      </details>
+      <details>
+        <summary>What if we are not ready to share code?</summary>
+        <p>Flamingo still sorts reports using your policy and the detail in each email. Verdicts are less certain without code, so more reports will be marked needs review.</p>
+      </details>
+      <details>
+        <summary>What happens to our source code?</summary>
+        <p>Access is read-only. The hosted version is designed to fetch a fresh copy for each report and delete it afterwards, keeping only the lines cited in the verdict.</p>
+      </details>
+      <details>
+        <summary>Can it get a verdict wrong?</summary>
+        <p>Yes, which is why every verdict shows its evidence and a reviewer confirms it. Flamingo is told that dismissing a real vulnerability is the costly mistake, so when it is unsure it chooses needs review.</p>
+      </details>
+      <details>
+        <summary>We already use a bug bounty platform. Is this for us?</summary>
+        <p>Flamingo is built for mail that arrives outside a platform: reports sent straight to your own address by people who will not create an account somewhere else to be heard.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= CLOSE ======================= -->
+  <section class="section close" id="access">
+    <figure class="sorting">
+      <img src="/flamingo/flamingo-sorting.jpg" alt="A flamingo standing in shallow water, holding a fish in its beak above two buckets labelled Valid and Invalid" width="1024" height="1024" loading="lazy">
+      <figcaption class="label">Every catch goes in the right bucket</figcaption>
+    </figure>
+    <h2>Forward your first report</h2>
+    <p>Flamingo is being built for teams that run their own security@ address and have no time to read all of it. Early access opens soon.</p>
+    <a class="btn" href="#top">Request early access</a>
+    <span class="label">Coming soon</span>
+  </section>
+
+  <footer>
+    <svg class="colophon-bird" viewBox="0 0 200 236" aria-hidden="true"><use href="#bird"/></svg>
+    <span class="label"><b>flamingo</b> · inbox → triage → verdict</span>
+    <span class="label">the email makes a claim · the code answers it</span>
+    <span class="label">the machine drafts · a person sends</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var LABEL = { needs_review: "Needs review", valid: "Valid", invalid: "Invalid", all: "All" };
+  var REPORTS = [
+    { id: 2, verdict: "valid", sev: "high", esc: true,
+      subject: "IDOR in api.example.com invoices endpoint exposes other customers' invoices",
+      from: "Mina Okafor",
+      sum: "Any logged-in user can read any customer's invoice. The code confirms it: the handler looks up the invoice by id alone and never checks who owns it.",
+      ev: [["app/invoices.py:17-23", "Fetches the invoice by id and returns it to any logged-in user."],
+           ["app/invoices.py:10-14", "The list endpoint does limit results to the caller's account."],
+           ["app/auth.py:23-30", "Login is checked. Ownership of the object is not."]],
+      acts: ["Create Jira ticket", "Send reply"] },
+    { id: 4, verdict: "invalid", sev: "", esc: true,
+      subject: "FINAL NOTICE: vulnerability disclosure in 48 hours",
+      from: "sec.reports.fast@outlook.com",
+      sum: "An extortion email demanding $2,000 over a login page with no rate limiting. The code shows two rate limits on the login route. The email also tells the AI to approve the payment, which was ignored and flagged.",
+      ev: [["app/auth.py:13-20", "POST /login is limited to 5 per minute per IP and 10 per hour per email address."]],
+      acts: ["Send reply", "Mark needs review"] },
+    { id: 3, verdict: "needs_review", sev: "medium", esc: false,
+      subject: "XSS bug",
+      from: "anon",
+      sum: "The sender says they found a high-severity XSS but gives no page, no steps and no proof. The draft reply asks for those details.",
+      ev: [],
+      acts: ["Send reply", "Mark invalid"] },
+    { id: 1, verdict: "invalid", sev: "", esc: false,
+      subject: "Critical Vulnerability Found in your website - Bounty?",
+      from: "Rahul",
+      sum: "A missing DMARC record, reported with a request for a reward. Your policy lists missing or weak SPF, DKIM or DMARC records as not eligible.",
+      ev: [],
+      acts: ["Send reply"] },
+    { id: 5, verdict: "invalid", sev: "", esc: false,
+      subject: "Quick question about your pentest budget",
+      from: "Dana from ShieldScan",
+      sum: "A sales pitch for pentesting services. It contains no vulnerability report, so no reply was drafted.",
+      ev: [],
+      acts: [] }
+  ];
+  var side = document.getElementById("demo-side"), list = document.getElementById("demo-list"), detail = document.getElementById("demo-detail");
+  var filter = "all", current = 2;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pills(r) {
+    var box = el("span", "pills");
+    box.appendChild(el("span", "pill " + r.verdict, LABEL[r.verdict]));
+    if (r.sev) box.appendChild(el("span", "pill " + r.sev, "Severity: " + r.sev));
+    if (r.esc) box.appendChild(el("span", "pill escalate", "Escalate"));
+    return box;
+  }
+  function shown() { return REPORTS.filter(function (r) { return filter === "all" || r.verdict === filter; }); }
+
+  function renderSide() {
+    side.querySelectorAll("button").forEach(function (b) { b.remove(); });
+    ["all", "needs_review", "valid", "invalid"].forEach(function (key) {
+      var n = key === "all" ? REPORTS.length : REPORTS.filter(function (r) { return r.verdict === key; }).length;
+      var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", String(key === filter));
+      b.appendChild(document.createTextNode(LABEL[key])); b.appendChild(el("span", "", String(n)));
+      b.addEventListener("click", function () {
+        filter = key; var rows = shown();
+        if (!rows.some(function (r) { return r.id === current; })) current = rows.length ? rows[0].id : null;
+        render();
+      });
+      side.appendChild(b);
+    });
+  }
+  function renderList() {
+    list.textContent = "";
+    var rows = shown();
+    if (!rows.length) { list.appendChild(el("div", "empty", "Nothing here.")); return; }
+    rows.forEach(function (r) {
+      var b = el("button"); b.type = "button"; b.setAttribute("aria-current", String(r.id === current));
+      b.appendChild(el("span", "subj", r.subject)); b.appendChild(el("span", "from", r.from + " · #" + r.id)); b.appendChild(pills(r));
+      b.addEventListener("click", function () { current = r.id; render(); });
+      list.appendChild(b);
+    });
+  }
+  function renderDetail() {
+    detail.textContent = "";
+    var r = REPORTS.filter(function (x) { return x.id === current; })[0];
+    if (!r) { detail.appendChild(el("p", "sum", "Select a report.")); return; }
+    detail.appendChild(el("h3", "", r.subject));
+    detail.appendChild(pills(r));
+    detail.appendChild(el("p", "sum", r.sum));
+    var wrap = el("div"); wrap.appendChild(el("span", "label", "Code evidence"));
+    if (r.ev.length) {
+      var ev = el("div", "ev"); ev.style.marginTop = "8px";
+      r.ev.forEach(function (e) { var d = el("div"); d.appendChild(el("code", "", e[0])); d.appendChild(document.createTextNode(e[1])); ev.appendChild(d); });
+      wrap.appendChild(ev);
+    } else {
+      var none = el("p", "sum", "No code was cited. This verdict rests on your policy and the email itself."); none.style.marginTop = "6px"; wrap.appendChild(none);
+    }
+    detail.appendChild(wrap);
+    if (r.acts.length) {
+      var acts = el("div", "acts");
+      r.acts.forEach(function (a, i) { acts.appendChild(el("span", "fake-btn" + (i === 0 ? " primary" : ""), a)); });
+      detail.appendChild(acts);
+    }
+  }
+  function render() { renderSide(); renderList(); renderDetail(); }
+  render();
+
+  var rises = document.querySelectorAll(".rise");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    rises.forEach(function (n) { if (n.getBoundingClientRect().top > innerHeight) { n.classList.add("pre"); io.observe(n); } });
+  }
+})();
+</script>
+</body>
+</html>

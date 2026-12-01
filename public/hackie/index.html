@@ -110,7 +110,8 @@
     grid-template-columns: 420px 1fr;
     gap: 80px; align-items: start;
   }
-  @media (max-width: 1080px){ .spread{ grid-template-columns: 1fr; gap: 48px; } }
+  @media (max-width: 1080px){ .spread{ grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+  .spread > *, figure.plate { min-width: 0; }
 
   .prose p { margin: 0 0 30px; text-align: justify; hyphens: auto; }
   .prose p:last-child { margin-bottom: 0; }
@@ -160,6 +161,15 @@
     white-space: nowrap; letter-spacing: 0.04em;
   }
   .ruled .toggle b { color: var(--violet); font-weight: 400; }
+  @media (max-width: 640px){
+    .ruled { flex-wrap: wrap; gap: 6px 14px; }
+    .ruled h2 { white-space: normal; font-size: 24px; }
+    .ruled .toggle { white-space: normal; }
+    .plate-grid { padding: 14px; }
+    .plate-grid.wide::before { content: "swipe to see the whole figure \2192"; display: block; position: sticky; left: 0; width: max-content;
+      font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--violet); margin-bottom: 10px; }
+    .prose p { text-align: left; }
+  }
 
   /* ---------- chapter index ---------- */
   .chapters {
@@ -255,7 +265,24 @@
     opacity: 0.4;
   }
 
-  @media (prefers-reduced-motion: reduce) { .flow-dot { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-dot, .slab, .march, .ping, .pulse { animation: none !important; }
+    .ping { display: none; }
+  }
+  /* figure motion: the slabs float, dashed lines march, dots travel along the arrows */
+  .slab { animation: slab-bob 6s ease-in-out infinite; }
+  .slab.s2 { animation-delay: -2s; } .slab.s3 { animation-delay: -4s; }
+  @keyframes slab-bob { 50% { transform: translateY(-7px); } }
+  .march { animation: march 1s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -26; } }
+  .march.m11 { animation-name: march11; }
+  @keyframes march11 { to { stroke-dashoffset: -22; } }
+  .flow-dot.d2 { animation-delay: -0.8s; } .flow-dot.d3 { animation-delay: -1.6s; }
+  .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.6s ease-out infinite; }
+  .ping.p2 { animation-delay: -0.9s; } .ping.p3 { animation-delay: -1.8s; }
+  @keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(3.4); opacity: 0; } }
+  .pulse { animation: pulse 2.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { fill: #d9c9fb; } }
   .flow-dot {
     stroke: var(--violet-deep); stroke-width: 4; stroke-linecap: round;
     stroke-dasharray: 0.1 26; animation: flow 2.4s linear infinite;
@@ -269,6 +296,7 @@
 </style>
 </head>
 <body>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="nyx" viewBox="0 0 200 236">
       <path d="M146 210 C182 212 192 186 178 168 C172 160 164 162 166 170 C174 184 166 198 146 196 Z" fill="#1b1430"/>
@@ -323,6 +351,7 @@
             <text x="15" y="93" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">TIER 02 · IMMORTAL</text>
             <text x="15" y="110" font-family="Fraunces,serif" font-size="13" fill="#1b1430">a pattern — the technique</text>
             <path d="M123 54 V74" fill="none" stroke="#9a7cf0" stroke-width="1.3" marker-end="url(#mArrP)"/>
+            <path d="M123 54 V74" class="flow-dot" fill="none"/>
             <text x="280" y="46" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">A FIX IS EVIDENCE</text>
             <text x="280" y="60" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">FOR THE PATTERN,</text>
             <text x="280" y="74" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">NOT AGAINST IT</text>
@@ -362,11 +391,12 @@
             </g>
 
             <!-- the loop, sweeping up the left -->
-            <path d="M225 478 C 95 450, 95 150, 220 112" fill="none" stroke="#6d3bf5" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#isoArr)"/>
+            <path class="march" d="M225 478 C 95 450, 95 150, 220 112" fill="none" stroke="#6d3bf5" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#isoArr)"/>
+            <path d="M225 478 C 95 450, 95 150, 220 112" class="flow-dot d2" fill="none"/>
             <text x="92" y="300" transform="rotate(-90 92 300)" font-family="Space Mono,monospace" font-size="10" fill="#6d3bf5" letter-spacing="2" text-anchor="middle">THE LOOP · WRITE BACK</text>
 
             <!-- ===== SLAB A · DISTILL (top) ===== -->
-            <g>
+            <g class="slab s1">
               <polygon points="215,110 380,196 380,214 215,128" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
               <polygon points="215,110 380,196 380,214 215,128" fill="url(#hatch)"/>
               <polygon points="380,196 545,110 545,128 380,214" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
@@ -376,12 +406,13 @@
               <polygon points="380,112 400,122 380,132 360,122" fill="#c7b6fb" stroke="#6d3bf5" stroke-width="1"/>
               <!-- callout -->
               <line x1="545" y1="110" x2="612" y2="92" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <circle cx="545" cy="110" r="3" fill="#6d3bf5" class="ping p1"/>
               <text x="616" y="88" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">03 · DISTILL</text>
               <text x="616" y="104" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">capture · graduate</text>
             </g>
 
             <!-- ===== SLAB B · HUNT (middle) ===== -->
-            <g>
+            <g class="slab s2">
               <polygon points="215,285 380,371 380,389 215,303" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
               <polygon points="215,285 380,371 380,389 215,303" fill="url(#hatch)"/>
               <polygon points="380,371 545,285 545,303 380,389" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
@@ -392,6 +423,7 @@
               <line x1="380" y1="292" x2="396" y2="284" stroke="#6d3bf5" stroke-width="1.4"/>
               <!-- callout -->
               <line x1="545" y1="285" x2="612" y2="267" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <circle cx="545" cy="285" r="3" fill="#6d3bf5" class="ping p2"/>
               <text x="616" y="263" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">02 · HUNT</text>
               <text x="616" y="279" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">brief · recon</text>
               <!-- scope-guard tag on front-left cut face -->
@@ -399,7 +431,7 @@
             </g>
 
             <!-- ===== SLAB C · KNOWLEDGE (base) ===== -->
-            <g>
+            <g class="slab s3">
               <polygon points="215,460 380,546 380,564 215,478" fill="#d9c9fb" stroke="#4a21c0" stroke-width="1.3"/>
               <polygon points="215,460 380,546 380,564 215,478" fill="url(#hatch)"/>
               <polygon points="380,546 545,460 545,478 380,564" fill="#e8ddfd" stroke="#4a21c0" stroke-width="1.3"/>
@@ -410,6 +442,7 @@
               <polygon points="388,452 436,476 412,488 364,464" fill="#c7b6fb" stroke="#6d3bf5" stroke-width="1"/>
               <!-- callout -->
               <line x1="545" y1="460" x2="612" y2="442" stroke="#6d3bf5" stroke-width="1.2" marker-start="url(#calDot)"/>
+              <circle cx="545" cy="460" r="3" fill="#6d3bf5" class="ping p3"/>
               <text x="616" y="438" font-family="Space Mono,monospace" font-size="11" fill="#6d3bf5">01 · KNOWLEDGE</text>
               <text x="616" y="454" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6">patterns · findings</text>
             </g>
@@ -524,8 +557,10 @@
           </g>
 
           <path d="M214 65 C 250 65, 250 81, 286 81" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M214 65 C 250 65, 250 81, 286 81" class="flow-dot" fill="none"/>
           <text x="250" y="40" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6" text-anchor="middle">ORIENT</text>
           <path d="M426 81 H452" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M426 81 H452" class="flow-dot d2" fill="none"/>
           <path d="M592 78 H618" fill="none" stroke="#4a21c0" stroke-width="2" marker-end="url(#arrLive)"/>
           <path d="M618 96 H592" fill="none" stroke="#4a21c0" stroke-width="2" marker-end="url(#arrLive)"/>
           <path d="M592 78 H618" class="flow-dot" fill="none"/>
@@ -533,14 +568,17 @@
           <text x="600" y="122" font-family="Space Mono,monospace" font-size="8" fill="#4a21c0" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">TOOL CALL</text>
           <path d="M592 162 H618" fill="none" stroke="#4a21c0" stroke-width="1.8" marker-end="url(#arrLive)"/>
           <text x="605" y="155" font-family="Space Mono,monospace" font-size="7" fill="#6d3bf5" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">ALLOW</text>
-          <path d="M356 134 V122 H452 V112" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" marker-end="url(#arrAsh)"/>
-          <path d="M736 98 H764 V318 H736" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" marker-end="url(#arrAsh)"/>
+          <path d="M356 134 V122 H452 V112" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" class="march m11" marker-end="url(#arrAsh)"/>
+          <path d="M736 98 H764 V318 H736" fill="none" stroke="#9a7cf0" stroke-width="1.4" stroke-dasharray="6 5" class="march m11" marker-end="url(#arrAsh)"/>
           <text x="775" y="214" font-family="Space Mono,monospace" font-size="9" fill="#8b83a6" text-anchor="middle" transform="rotate(90 775 214)">SESSION END</text>
           <path d="M618 304 H592" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M618 304 H592" class="flow-dot d3" fill="none"/>
           <text x="605" y="297" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">HITS</text>
           <path d="M452 304 H426" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M452 304 H426" class="flow-dot d2" fill="none"/>
           <text x="439" y="297" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle" stroke="#f7f5fe" stroke-width="4" paint-order="stroke">PASS</text>
           <path d="M286 304 C 240 304, 232 258, 214 258" fill="none" stroke="#6d3bf5" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M286 304 C 240 304, 232 258, 214 258" class="flow-dot" fill="none"/>
           <text x="122" y="340" font-family="Space Mono,monospace" font-size="9" fill="#6d3bf5" text-anchor="middle">↑ WRITE BACK · REINDEX</text>
         </svg>
       </div>
@@ -662,10 +700,13 @@
             </g>
 
             <path d="M320 74 C 360 74, 360 146, 400 146" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+            <path d="M320 74 C 360 74, 360 146, 400 146" class="flow-dot" fill="none"/>
             <path d="M320 146 H400" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+            <path d="M320 146 H400" class="flow-dot d2" fill="none"/>
             <path d="M320 218 C 360 218, 360 146, 400 146" fill="none" stroke="#6d3bf5" stroke-width="1.5" marker-end="url(#tArr)"/>
+            <path d="M320 218 C 360 218, 360 146, 400 146" class="flow-dot d3" fill="none"/>
 
-            <rect x="400" y="118" width="104" height="56" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.8"/>
+            <rect x="400" y="118" width="104" height="56" fill="#ede7fe" stroke="#6d3bf5" stroke-width="1.8" class="pulse"/>
             <text x="452" y="138" font-family="Space Mono,monospace" font-size="9" fill="#6d3bf5" text-anchor="middle">triad.py</text>
             <text x="452" y="155" font-family="Fraunces,serif" font-size="15" fill="#1b1430" text-anchor="middle">verdict</text>
             <text x="452" y="168" font-family="Space Mono,monospace" font-size="8" fill="#8b83a6" text-anchor="middle">in code</text>
