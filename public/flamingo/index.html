@@ -368,7 +368,7 @@
         </svg>
       </figure>
 
-      <p>Flamingo treats each report as a <em>claim</em> and goes looking for the answer. You forward security@ to a Flamingo address once. From then on every report is read against two things you already have: your disclosure policy, which says what you cover, and your source code, which says what is true. If a reporter writes that an endpoint skips a permission check, Flamingo opens the handler and looks.</p>
+      <p>Flamingo treats each report as a <em>claim</em> and goes looking for the answer. It runs on your own server and reads the security@ mailbox for you. Every report is read against two things you already have: your disclosure policy, which says what you cover, and your source code, which says what is true. If a reporter writes that an endpoint skips a permission check, Flamingo opens the handler and looks.</p>
 
       <p>What comes back is a <em>verdict</em> with its evidence: valid, invalid or needs review, the file and line that decided it, and a reply written for the reporter. A person on your team confirms the verdict, sends the reply, and files the valid ones in Jira. Flamingo reads and drafts. It never runs a reporter's exploit and never sends mail on its own.</p>
     </div>
@@ -378,7 +378,7 @@
       <div class="plate">
         <svg viewBox="-50 0 900 760" role="img" aria-labelledby="f1t f1d">
           <title id="f1t">Flamingo in three layers</title>
-          <desc id="f1d">Three floating panels stacked vertically: the inbox at the bottom holding forwarded emails, triage in the middle showing lines of code with one highlighted, and the verdict on top. A report travels upward through all three.</desc>
+          <desc id="f1d">Three floating panels stacked vertically: the inbox at the bottom holding your security@ mail, triage in the middle showing lines of code with one highlighted, and the verdict on top. A report travels upward through all three.</desc>
           <defs>
             <linearGradient id="g-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffeef4"/></linearGradient>
             <linearGradient id="g-side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b6cd"/><stop offset="1" stop-color="#e8799f"/></linearGradient>
@@ -413,7 +413,7 @@
             <circle cx="589" cy="560" r="4.5" fill="#d6336c"/><circle cx="589" cy="560" r="4.5" fill="#d6336c" class="ping"/>
             <line x1="589" y1="560" x2="648" y2="542" stroke="#d6336c" stroke-width="1.2"/>
             <text x="656" y="540" font-family="JetBrains Mono,monospace" font-size="18" fill="#d6336c" letter-spacing=".6">01 · INBOX</text>
-            <text x="656" y="561" font-family="JetBrains Mono,monospace" font-size="13" fill="#9a7f8b">forwarded mail</text>
+            <text x="656" y="561" font-family="JetBrains Mono,monospace" font-size="13" fill="#9a7f8b">your security@ mail</text>
           </g>
 
           <!-- 02 triage -->
@@ -465,7 +465,7 @@
       <div class="scroller">
         <svg viewBox="0 0 1100 392" role="img" aria-labelledby="f2t f2d">
           <title id="f2t">The journey of one report</title>
-          <desc id="f2d">Mail to security@ is forwarded to a Flamingo address, then triaged against the disclosure policy and the codebase. The verdict reaches the portal, where a reviewer sends the reply and files valid reports in Jira. The reporter's answer comes back the same way.</desc>
+          <desc id="f2d">Flamingo, running on your own server, reads mail sent to security@, then triages it against the disclosure policy and the codebase. The verdict reaches the portal, where a reviewer sends the reply and files valid reports in Jira. The reporter's answer comes back the same way.</desc>
           <defs>
             <marker id="j-arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#d6336c"/></marker>
             <marker id="j-arr2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#e8799f"/></marker>
@@ -495,7 +495,7 @@
             <path d="M860 200 C 892 200, 888 258, 920 258" class="flow"/>
           </g>
           <g font-family="JetBrains Mono,monospace" font-size="9" fill="#9a7f8b" text-anchor="middle" letter-spacing=".6">
-            <text x="191" y="174" font-size="8">FORWARD</text>
+            <text x="191" y="174" font-size="8">FETCH</text>
             <text x="417" y="174">ARRIVES</text>
             <text x="660" y="174">VERDICT</text>
             <text x="884" y="128">SEND</text>
@@ -512,12 +512,12 @@
             <text x="36" y="210" font-size="9.5" fill="#9a7f8b">reporters write here</text>
 
             <rect x="212" y="150" width="172" height="72" rx="12" fill="#fff" stroke="#d6336c" stroke-width="1.4"/>
-            <text x="228" y="172" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">ONE PER COMPANY</text>
-            <text x="228" y="193" font-family="Fraunces,serif" font-size="17" fill="#24121b">Flamingo address</text>
-            <text x="228" y="210" font-size="9.5" fill="#9a7f8b">no mailbox access</text>
+            <text x="228" y="172" font-size="9.5" fill="#9a7f8b" letter-spacing=".6">ON YOUR SERVER</text>
+            <text x="228" y="193" font-family="Fraunces,serif" font-size="17" fill="#24121b">Flamingo</text>
+            <text x="228" y="210" font-size="9.5" fill="#9a7f8b">reads the security@ folder</text>
 
             <rect x="450" y="140" width="170" height="92" rx="14" fill="#fde7ef" stroke="#d6336c" stroke-width="2" class="soft-pulse"/>
-            <text x="468" y="166" font-size="9.5" fill="#a61e4d" letter-spacing=".6">CLAUDE</text>
+            <text x="468" y="166" font-size="9.5" fill="#a61e4d" letter-spacing=".6">YOUR MODEL KEY</text>
             <text x="468" y="192" font-family="Fraunces,serif" font-size="22" fill="#24121b">Triage</text>
             <text x="468" y="212" font-size="9.5" fill="#9a7f8b">the email is data</text>
 
@@ -586,25 +586,25 @@
     <div class="step rise">
       <div class="words">
         <span class="n">1</span>
-        <h3>Forward security@ once</h3>
-        <p>Your company gets its own Flamingo address. Add one forwarding rule in your mail settings and every report reaches Flamingo from then on. Reporters keep writing to the address they already know.</p>
+        <h3>Point it at security@ once</h3>
+        <p>Flamingo runs on a machine you control. Give it the security@ mailbox, the folder that holds your code and your own model key. It checks for new mail every minute. Reporters keep writing to the address they already know.</p>
         <ul class="keys">
           <li><span class="mk">A</span><span>Your address stays the same. Nothing changes for reporters.</span></li>
-          <li><span class="mk">B</span><span>Flamingo sees only the mail you forward. It never gets access to a mailbox.</span></li>
-          <li><span class="mk">C</span><span>A copy stays in your own mailbox, so you lose nothing by trying it.</span></li>
+          <li><span class="mk">B</span><span>Your code is read from a folder on your own machine. It is never uploaded as a whole.</span></li>
+          <li><span class="mk">C</span><span>The model runs under your own key. Only a report and the code lines needed to check it go to the provider you chose.</span></li>
         </ul>
       </div>
       <div class="plate">
         <div class="win">
-          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Mail settings · Forwarding</span><span></span></div>
+          <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Flamingo · Setup</span><span></span></div>
           <div class="pad">
-            <div class="field"><span>Mail sent to</span><div class="input">security@yourcompany.com <span class="mk">A</span></div></div>
-            <div class="field"><span>Also deliver to</span><div class="input">yourcompany@in.flamingo.example <span class="mk">B</span></div></div>
-            <div class="field"><span>Keep a copy</span><span class="toggle"><i></i> On <span class="mk">C</span></span></div>
-            <div class="okbar">Forwarding is active. Flamingo received a test message.</div>
+            <div class="field"><span>Mailbox</span><div class="input">security@yourcompany.com <span class="mk">A</span></div></div>
+            <div class="field"><span>Code folder</span><div class="input">/srv/yourapp <span class="mk">B</span></div></div>
+            <div class="field"><span>Model key</span><div class="input">Claude · your own key <span class="mk">C</span></div></div>
+            <div class="okbar">Connected. Flamingo read a test message.</div>
           </div>
         </div>
-        <div class="plate-cap"><span class="label">Fig. 4</span><span class="label">Your mail provider's settings · illustration</span></div>
+        <div class="plate-cap"><span class="label">Fig. 4</span><span class="label">Setup on your own server · illustration</span></div>
       </div>
     </div>
 
@@ -738,7 +738,7 @@
       <div class="words" style="max-width: 46rem; margin: 0 auto; text-align: center; align-items: center;">
         <span class="n">5</span>
         <h3>Send the reply, file the ticket</h3>
-        <p>Flamingo drafts the reply and prepares the ticket. A person presses the buttons. The reporter's answer comes back to security@, is forwarded again and joins the same conversation.</p>
+        <p>Flamingo drafts the reply and prepares the ticket. A person presses the buttons. The reporter's answer comes back to security@ and joins the same conversation.</p>
       </div>
       <div class="plate" style="margin-top: 8px;">
         <div class="duo">
@@ -842,13 +842,13 @@ The Security Team<span class="caret"></span></p>
     <div class="rule"><span class="label">Where the build stands</span></div>
     <div class="status">
       <div class="stat"><span class="label"><span class="dot live"></span>Working</span><div class="v">Triage<span class="u">policy and code check</span></div></div>
-      <div class="stat"><span class="label"><span class="dot live"></span>Working</span><div class="v">Review inbox<span class="u">single company, runs locally</span></div></div>
+      <div class="stat"><span class="label"><span class="dot live"></span>Working</span><div class="v">Review inbox<span class="u">runs on your own machine</span></div></div>
       <div class="stat"><span class="label"><span class="dot live"></span>Tested</span><div class="v">5 of 5<span class="u">test reports got the expected verdict</span></div></div>
       <div class="stat"><span class="label"><span class="dot live"></span>Tested</span><div class="v">about 14 s<span class="u">per report in that test</span></div></div>
-      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Forwarding address<span class="u">hosted version</span></div></div>
-      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Sending replies<span class="u">from your own address</span></div></div>
-      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">GitHub connection<span class="u">read-only</span></div></div>
-      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">Accounts and teams<span class="u">one inbox per company</span></div></div>
+      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Reading your mailbox<span class="u">built, not yet tried on a live mailbox</span></div></div>
+      <div class="stat"><span class="label"><span class="dot build"></span>In build</span><div class="v">Sending replies<span class="u">from your own address, same stage</span></div></div>
+      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">Installer<span class="u">one file, or a Docker image</span></div></div>
+      <div class="stat"><span class="label"><span class="dot plan"></span>Planned</span><div class="v">Login and setup screen<span class="u">for a shared server</span></div></div>
     </div>
   </section>
 
@@ -857,20 +857,24 @@ The Security Team<span class="caret"></span></p>
     <div class="rule"><span class="label">Questions</span></div>
     <div class="faq">
       <details open>
-        <summary>Do you need access to our mailbox?</summary>
-        <p>No. You forward <code>security@</code> to a Flamingo address, the way you would to a helpdesk. Flamingo sees only the mail you forward, and it works with Google Workspace, Microsoft 365 or any provider that can forward.</p>
+        <summary>Where does Flamingo run?</summary>
+        <p>On your own machine or server. It reads the <code>security@</code> folder directly from your mail provider over IMAP, and there is no Flamingo service in between. Your mail is not sent to us.</p>
       </details>
       <details>
         <summary>Does it run the reporter's exploit?</summary>
         <p>No. It reads your source code to check the claim. That also lets it judge reports about logged-in features and business logic, which are hard to test from outside.</p>
       </details>
       <details>
-        <summary>What if we are not ready to share code?</summary>
+        <summary>What if we do not connect our code?</summary>
         <p>Flamingo still sorts reports using your policy and the detail in each email. Verdicts are less certain without code, so more reports will be marked needs review.</p>
       </details>
       <details>
         <summary>What happens to our source code?</summary>
-        <p>Access is read-only. The hosted version is designed to fetch a fresh copy for each report and delete it afterwards, keeping only the lines cited in the verdict.</p>
+        <p>It stays on your machine. Flamingo reads it from a folder you choose and cannot change it. To check a report, the lines it reads are sent to the model provider you chose, under your own key.</p>
+      </details>
+      <details>
+        <summary>Which AI models does it use?</summary>
+        <p>You bring your own key. Flamingo was built and tested on Claude. OpenAI models are supported too, but have not yet been tested on real reports.</p>
       </details>
       <details>
         <summary>Can it get a verdict wrong?</summary>
@@ -889,8 +893,8 @@ The Security Team<span class="caret"></span></p>
       <img src="/flamingo/flamingo-sorting.jpg" alt="A flamingo standing in shallow water, holding a fish in its beak above two buckets labelled Valid and Invalid" width="1024" height="1024" loading="lazy">
       <figcaption class="label">Every catch goes in the right bucket</figcaption>
     </figure>
-    <h2>Forward your first report</h2>
-    <p>Flamingo is being built for teams that run their own security@ address and have no time to read all of it. Early access opens soon.</p>
+    <h2>Run it on your own server</h2>
+    <p>Flamingo is being built for teams that run their own security@ address and have no time to read all of it. You install it, bring your own model key, and your mail and code stay with you. Early access opens soon.</p>
     <a class="btn" href="#top">Request early access</a>
     <span class="label">Coming soon</span>
   </section>
