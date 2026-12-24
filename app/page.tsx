@@ -12,11 +12,13 @@ import WorkTimeline from '@/components/work-timeline'
 
 const NAV_ITEMS = [
   { s: 1, label: '[ profile ]' },
-  { s: 2, label: '[ impact ]' },
-  { s: 3, label: '[ work ]' },
-  { s: 4, label: '[ research ]' },
-  { s: 5, label: '[ talks ]' },
-  { s: 6, label: '[ contact me ]' },
+  { s: 2, label: '[ rce ]' },
+  { s: 3, label: '[ hackie ]' },
+  { s: 4, label: '[ impact ]' },
+  { s: 5, label: '[ work ]' },
+  { s: 6, label: '[ awards ]' },
+  { s: 7, label: '[ talks ]' },
+  { s: 8, label: '[ contact me ]' },
 ]
 
 const IMPACT_POSTS = [
@@ -25,7 +27,7 @@ const IMPACT_POSTS = [
     title: 'PR Newswire: MCP API Security Breach in Comet Browser',
     url: 'https://www.prnewswire.com/news-releases/obscure-mcp-api-in-comet-browser-breaches-user-trust-enabling-full-device-control-via-ai-browsers-302620308.html',
     description: 'Media coverage of critical vulnerability enabling full device control via AI browsers',
-    image: 'https://mma.prnewswire.com/media/2827444/Picture1.jpg?p=facebook',
+    image: '/impact/prnewswire.jpg',
   },
   {
     id: 2,
@@ -39,77 +41,105 @@ const IMPACT_POSTS = [
     title: 'GhostPoster Never Dies: 100K+ Users Affected With New Variant',
     url: 'https://browserextensionanalyzer.com/blogs/ghost-poster-never-dies',
     description: 'Analysis of WhatsUp+ malicious Chrome extension using image-based steganography for command-and-control targeting WhatsApp Web users',
-    image: 'https://browserextensionanalyzer.com/static/images/blog/ghost-poster-hero-placeholder.webp',
+    image: '/impact/ghost-poster.webp',
   },
   {
     id: 4,
     title: 'AI Browser Vulnerabilities Research',
     url: 'https://sqrx.com/ai-browser-vulnerabilities',
     description: 'Comprehensive research on vulnerabilities in AI-enhanced browser environments',
-    image: 'https://sqrx.com/static/img/ai-browser-vuln/AI-Browsers-03.webp',
+    image: '/impact/ai-browsers.webp',
   },
   {
     id: 5,
     title: 'AI Sidebar Spoofing Attack Pattern',
     url: 'https://sqrx.com/ai-sidebar-spoofing',
     description: 'Novel browser extension attack pattern targeting AI sidebar interfaces',
-    image: 'https://sqrx.com/static/img/ai-sidebar-spoofing/AI-Sidebar-Spoofing.webp',
+    image: '/impact/sidebar-spoofing.webp',
   },
   {
     id: 6,
     title: 'Comet MCP API Vulnerability Discovery',
     url: 'https://sqrx.com/comet-mcp-api-vulnerability',
     description: 'Critical RCE vulnerability discovered in Perplexity Comet AI browser',
-    image: 'https://sqrx.com/static/img/comet-mcp-api-vulnerability/Comet_Malware_02.webp',
+    image: '/impact/comet-mcp.webp',
   },
   {
     id: 7,
     title: 'SiliconANGLE: Hidden API Enables Device Takeover',
     url: 'https://siliconangle.com/2025/11/19/squarex-warns-hidden-api-perplexitys-comet-browser-enables-full-device-takeover/',
     description: 'Industry coverage of Perplexity Comet browser security vulnerability',
-    image: 'https://d15shllkswkct0.cloudfront.net/wp-content/blogs.dir/1/files/2025/11/YOBB_Comet-Allows-AI-Browsers-to-Execute-Local-Commands_Hero-Image_1200x720px_01.jpg',
+    image: '/impact/siliconangle.jpg',
   },
   {
     id: 8,
     title: 'CVE-2024-32838: Apache Fineract SQL Injection',
     url: 'https://app.opencve.io/cve/CVE-2024-32838',
     description: 'SQL injection vulnerability discovered in Apache Fineract',
-    image: 'https://app.opencve.io/static/img/logo_opencve_white.svg',
+    image: '/impact/opencve.svg',
   },
   {
     id: 9,
     title: 'CVE-2026-6339: Mattermost Server Validation Error',
     url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-6339/',
     description: 'Origin validation error in Mattermost Server burn-on-read reveal endpoint',
-    image: 'https://images.contentstack.io/v3/assets/blt53c99b43892c2378/blt80600f8100309753/6967aa812269f800082a0705/FY25_Homepage_SocialCard.jpg',
+    image: '/impact/mattermost-logo.svg',
   },
   {
     id: 10,
     title: 'CVE-2026-8683: Mattermost Desktop Insecure Permission',
     url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-8683/',
     description: 'Insecure permissions vulnerability in Mattermost Desktop application',
-    image: 'https://images.contentstack.io/v3/assets/blt53c99b43892c2378/blt80600f8100309753/6967aa812269f800082a0705/FY25_Homepage_SocialCard.jpg',
+    image: '/impact/mattermost-logo.svg',
   },
   {
     id: 11,
     title: 'CVE-2026-3471: Mattermost Desktop Authorization Issue',
     url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-3471/',
     description: 'Improper authorization in Mattermost Desktop custom URL scheme handler',
-    image: 'https://images.contentstack.io/v3/assets/blt53c99b43892c2378/blt80600f8100309753/6967aa812269f800082a0705/FY25_Homepage_SocialCard.jpg',
+    image: '/impact/mattermost-logo.svg',
+  },
+  {
+    id: 14,
+    title: 'CVE-2026-9602: Mattermost Desktop IPC Crash',
+    url: 'https://mattermost.com/security-updates/',
+    description: 'Invalid arguments to exposed IPC methods could crash the Mattermost Desktop app',
+    image: '/impact/mattermost-logo.svg',
+  },
+  {
+    id: 15,
+    title: 'CVE-2026-75025: Mattermost Desktop Local Network Access',
+    url: 'https://mattermost.com/security-updates/',
+    description: 'Server-rendered content could reach local and private network resources from Mattermost Desktop',
+    image: '/impact/mattermost-logo.svg',
+  },
+  {
+    id: 16,
+    title: 'CVE-2026-110941: Mattermost Desktop Access Check Bypass',
+    url: 'https://mattermost.com/security-updates/',
+    description: 'Local network access checks bypassed in certain Mattermost Desktop secondary windows',
+    image: '/impact/mattermost-logo.svg',
+  },
+  {
+    id: 17,
+    title: 'CVE-2026-85240: Mattermost Desktop Download Crash',
+    url: 'https://mattermost.com/security-updates/',
+    description: 'Saving a client-generated file download could crash the whole Mattermost Desktop app',
+    image: '/impact/mattermost-logo.svg',
   },
   {
     id: 12,
     title: 'QVI Streaming Identity Theft: 60 Extensions Steal 1.1M Users Data',
     url: 'https://browserextensionanalyzer.com/blogs/qvi-streaming-identity-theft',
     description: 'Investigation revealing how 60 Chrome extensions harvested sensitive information from streaming subscribers through surveillance infrastructure',
-    image: 'https://browserextensionanalyzer.com/static/images/blog/qvi-image.jpg',
+    image: '/impact/qvi.jpg',
   },
   {
     id: 13,
     title: 'Hidden in Plain Sight: Multi-Extension Malware Campaign',
     url: 'https://browserextensionanalyzer.com/blogs/multi-extension-campaign',
     description: 'Coordinated campaign uncovered involving three malicious Chrome extensions stealing authentication data from cryptocurrency trading platforms',
-    image: 'https://browserextensionanalyzer.com/static/images/blog/hero_image.webp',
+    image: '/impact/multi-extension.webp',
   },
 ]
 
@@ -121,6 +151,10 @@ const WORK = [
     period: 'Feb 2026 – Present',
     img: '/zscaler.png',
     cves: [
+      { id: 'CVE-2026-9602', url: 'https://mattermost.com/security-updates/' },
+      { id: 'CVE-2026-75025', url: 'https://mattermost.com/security-updates/' },
+      { id: 'CVE-2026-110941', url: 'https://mattermost.com/security-updates/' },
+      { id: 'CVE-2026-85240', url: 'https://mattermost.com/security-updates/' },
       { id: 'CVE-2026-6339', url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-6339/' },
       { id: 'CVE-2026-8683', url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-8683/' },
       { id: 'CVE-2026-3471', url: 'https://www.sentinelone.com/vulnerability-database/cve-2026-3471/' },
@@ -165,6 +199,12 @@ const WORK = [
 ]
 
 const RESEARCH_ACHIEVEMENTS = [
+  {
+    id: 0,
+    title: 'Parsewave Starlight Arena - 2nd in Wave 1, 3rd in Wave 2, 10th in Wave 10 (2026)',
+    url: '',
+    description: 'Placed in the top 10 across three waves of the Parsewave Starlight Arena competition'
+  },
   {
     id: 1,
     title: 'Groww Live Hacking Event - Most Valuable Hacker (2024)',
@@ -242,7 +282,24 @@ const TALKS = [
   },
 ]
 
+const HACKIE = {
+  title: 'hackie',
+  url: 'https://game0v3r.in/hackie',
+  image: '/impact/hackie.jpg',
+  description: 'A self-updating context and harness layer for bug bounty hunting. It turns the reports you have read and the hunts you have run into a sharper brief for the next one. Findings are mortal, patterns are immortal.',
+}
+
+const RCES = [
+  { target: 'GitKraken', kind: 'git client' },
+  { target: 'Meta Manus', kind: 'ai agent' },
+  { target: 'Axis Pro camera', kind: 'ip camera' },
+  { target: 'Obsidian', kind: 'notes app' },
+  { target: 'Sourcetree', kind: 'git client' },
+  { target: 'Trello', kind: 'work management' },
+]
+
 const TAGLINE = 'senior security researcher.'
+
 
 export default function Page() {
   const [entered, setEntered] = useState(true)
@@ -351,7 +408,7 @@ export default function Page() {
         <div className="scroller" ref={scrollerRef}>
           {/* 1 — profile / hero */}
           <section className="sec" id="sec1" data-idx="1">
-            <div className="sec-inner">
+            <div className="sec-inner sec-hero">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
 │  PROFILE - KABILAN SAKTHIVEL     │
 └──────────────────────────────────┘`}</pre>
@@ -376,13 +433,13 @@ export default function Page() {
                 Senior security researcher with 8+ years experience in information security and 4+ years of work experience spanning red teaming, vulnerability research, and enterprise security operations. Focused on building secure-by-design product architecture and vulnerability management programs. Deep expertise in browser security, AI application security, and client-side attack surfaces.
               </p>
               <div className="hero-ctas fade-row">
-                <button type="button" className="hero-btn hero-btn-primary" onClick={() => scrollToSec(3)}>
+                <button type="button" className="hero-btn hero-btn-primary" onClick={() => scrollToSec(5)}>
                   [ view work ]
                 </button>
                 <a href="https://blog.game0v3r.in" target="_blank" rel="noopener noreferrer" className="hero-btn">
                   [ blog ]
                 </a>
-                <button type="button" className="hero-btn" onClick={() => scrollToSec(6)}>
+                <button type="button" className="hero-btn" onClick={() => scrollToSec(8)}>
                   [ contact me ]
                 </button>
               </div>
@@ -392,13 +449,64 @@ export default function Page() {
             </div>
           </section>
 
-          {/* 2 — impact */}
+          {/* 2 — rce */}
           <section className="sec" id="sec2" data-idx="2">
+            <div className="sec-inner">
+              <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
+│  RCE  //  remote code execution  │
+└──────────────────────────────────┘`}</pre>
+              <div className="rce-grid">
+                {RCES.map((r) => (
+                  <div key={r.target} className="rce-card fade-row">
+                    <div className="win-bar">
+                      <span>{r.target.toLowerCase().replace(/ /g, '_')}.exe</span>
+                      <span className="win-btns" aria-hidden="true">_ □ ×</span>
+                    </div>
+                    <div className="rce-body">
+                      <span className="rce-tag">&gt; remote code execution</span>
+                      <span className="rce-target">{r.target}</span>
+                      <span className="rce-kind">{r.kind}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 3 — hackie */}
+          <section className="sec" id="sec3" data-idx="3">
+            <div className="sec-inner">
+              <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
+│  HACKIE  //  project             │
+└──────────────────────────────────┘`}</pre>
+              <a href={HACKIE.url} target="_blank" rel="noopener noreferrer" className="hackie-win fade-row">
+                <div className="win-bar">
+                  <span>hackie.exe  —  field manual</span>
+                  <span className="win-btns" aria-hidden="true">_ □ ×</span>
+                </div>
+                <div className="hackie-body">
+                  <img src={HACKIE.image} alt="hackie" className="hackie-img" loading="lazy" />
+                  <div className="hackie-text">
+                    <h3 className="hackie-title">{HACKIE.title}</h3>
+                    <p className="impact-desc">{HACKIE.description}</p>
+                    <p className="hackie-tiers">
+                      <span>tier 01 · mortal — a finding</span>
+                      <span>tier 02 · immortal — a pattern</span>
+                    </p>
+                    <span className="hackie-btn">[ open hackie ]</span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </section>
+
+          {/* 4 — impact */}
+          <section className="sec" id="sec4" data-idx="4">
             <div className="sec-inner">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
 │  IMPACT  //  research & writing  │
 └──────────────────────────────────┘`}</pre>
-              <div className="impact-grid">
+              <div className="impact-grid impact-grid-2">
                 {IMPACT_POSTS.map((post) => (
                   <a
                     key={post.id}
@@ -407,6 +515,15 @@ export default function Page() {
                     rel="noopener noreferrer"
                     className="impact-card fade-row"
                   >
+                    {post.image ? (
+                      <div className={`impact-thumb${post.image.endsWith('.svg') ? ' impact-thumb-logo' : ''}`}>
+                        <img src={post.image} alt="" loading="lazy" />
+                      </div>
+                    ) : (
+                      <div className="impact-thumb impact-thumb-ascii" aria-hidden="true">
+                        <pre>{`<span style="font-size:0">\n  ignore previous\n  instructions…\n</span>`}</pre>
+                      </div>
+                    )}
                     <div className="impact-card-inner">
                       <h3 className="impact-title">{post.title}</h3>
                       {post.description && (
@@ -423,7 +540,7 @@ export default function Page() {
           </section>
 
           {/* 3 — work */}
-          <section className="sec" id="sec3" data-idx="3">
+          <section className="sec" id="sec5" data-idx="5">
             <div className="sec-inner">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
 │  WORK EXPERIENCE  //  timeline   │
@@ -433,38 +550,39 @@ export default function Page() {
           </section>
 
           {/* 4 — research achievements */}
-          <section className="sec" id="sec4" data-idx="4">
+          <section className="sec" id="sec6" data-idx="6">
             <div className="sec-inner">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
-│  INDEPENDENT SECURITY RESEARCHER │
-│  Jan 2019 – Present              │
+│  AWARDS  //  recognition         │
 └──────────────────────────────────┘`}</pre>
-              <div className="impact-grid">
-                {RESEARCH_ACHIEVEMENTS.map((achievement) => (
-                  <a
-                    key={achievement.id}
-                    href={achievement.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="impact-card fade-row"
-                  >
-                    <div className="impact-card-inner">
-                      <h3 className="impact-title">{achievement.title}</h3>
-                      {achievement.description && (
-                        <p className="impact-desc">{achievement.description}</p>
+              <ol className="board">
+                {RESEARCH_ACHIEVEMENTS.map((a) => {
+                  const m = a.title.match(/^(.*?) - (.*) \(([\d-]+)\)$/)
+                  const [org, result, year] = m ? [m[1], m[2], m[3]] : [a.title, '', '']
+                  const row = (
+                    <>
+                      <span className="board-year">{year}</span>
+                      <span className="board-org">{org}</span>
+                      <span className="board-dots" aria-hidden="true" />
+                      <span className="board-result">{result}</span>
+                    </>
+                  )
+                  return (
+                    <li key={a.id} className="fade-row">
+                      {a.url ? (
+                        <a href={a.url} target="_blank" rel="noopener noreferrer">{row}</a>
+                      ) : (
+                        <div>{row}</div>
                       )}
-                      <div className="impact-footer">
-                        <span className="impact-link-text">[ view details ]</span>
-                      </div>
-                    </div>
-                  </a>
-                ))}
-              </div>
+                    </li>
+                  )
+                })}
+              </ol>
             </div>
           </section>
 
           {/* 5 — talks */}
-          <section className="sec" id="sec5" data-idx="5">
+          <section className="sec" id="sec7" data-idx="7">
             <div className="sec-inner">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
 │  TALKS  //  conference & events  │
@@ -494,7 +612,7 @@ export default function Page() {
           </section>
 
           {/* 6 — contact */}
-          <section className="sec" id="sec6" data-idx="6">
+          <section className="sec" id="sec8" data-idx="8">
             <div className="sec-inner">
               <pre className="ascii-header fade-row">{`┌──────────────────────────────────┐
 │  CONTACT ME  //  channels        │
